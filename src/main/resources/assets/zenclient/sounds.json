@@ -1,0 +1,19 @@
+{
+	"startup": {"sounds": [{"name": "zenclient:startup"}]},
+	"ui_click": {"sounds": [{"name": "zenclient:ui_click"}]},
+	"ui_open": {"sounds": [{"name": "zenclient:ui_open"}]},
+	"ui_close": {"sounds": [{"name": "zenclient:ui_close"}]},
+	"toggle_on": {"sounds": [{"name": "zenclient:toggle_on"}]},
+	"toggle_off": {"sounds": [{"name": "zenclient:toggle_off"}]},
+	"ui_click_soft": {"sounds": [{"name": "zenclient:ui_click_soft"}]},
+	"ui_click_retro": {"sounds": [{"name": "zenclient:ui_click_retro"}]},
+	"ui_open_soft": {"sounds": [{"name": "zenclient:ui_open_soft"}]},
+	"ui_open_retro": {"sounds": [{"name": "zenclient:ui_open_retro"}]},
+	"ui_close_soft": {"sounds": [{"name": "zenclient:ui_close_soft"}]},
+	"ui_close_retro": {"sounds": [{"name": "zenclient:ui_close_retro"}]},
+	"toggle_on_soft": {"sounds": [{"name": "zenclient:toggle_on_soft"}]},
+	"toggle_on_retro": {"sounds": [{"name": "zenclient:toggle_on_retro"}]},
+	"toggle_off_soft": {"sounds": [{"name": "zenclient:toggle_off_soft"}]},
+	"toggle_off_retro": {"sounds": [{"name": "zenclient:toggle_off_retro"}]},
+	"menu_music": {"sounds": [{"name": "zenclient:menu_music", "stream": true}]}
+}

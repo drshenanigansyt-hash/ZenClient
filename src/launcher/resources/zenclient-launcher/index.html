@@ -1,0 +1,2518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZenClient Launcher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%23ff2e97'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M19 18h26v6L28 40h17v6H19v-6l17-16H19z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0a0a11;
+  --side: #0e0e17;
+  --panel: #13131e;
+  --panel2: #191926;
+  --hover: #1f1f2f;
+  --line: #262638;
+  --line2: #33334a;
+  --text: #eeedff;
+  --muted: #a3a1c2;
+  --dim: #6f6d8c;
+  --a: #7c5cff;
+  --b: #ff2e97;
+  --ok: #3ddc97;
+  --warn: #ffb547;
+  --bad: #ff5c7c;
+  --grad: linear-gradient(135deg, var(--a), var(--b));
+  --r: 14px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+code, .mono { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 12.5px; }
+[hidden] { display: none !important; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2a2a40; border-radius: 10px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
+
+#app { display: grid; grid-template-columns: 228px 1fr; height: 100vh; }
+
+/* ---- sidebar ---- */
+.side {
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  display: flex; flex-direction: column;
+  padding: 18px 14px;
+  min-height: 0;
+}
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 22px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--grad);
+  display: grid; place-items: center;
+  box-shadow: 0 6px 24px -6px rgba(124, 92, 255, .7);
+}
+.logo svg { width: 22px; height: 22px; }
+.brand b { display: block; font-size: 16px; letter-spacing: -.01em; }
+.brand small { color: var(--dim); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+nav { display: flex; flex-direction: column; gap: 3px; }
+.nav {
+  display: flex; align-items: center; gap: 12px;
+  background: none; border: 0; border-radius: 10px;
+  padding: 10px 12px; text-align: left; cursor: pointer;
+  color: var(--muted); font-weight: 500;
+  position: relative;
+}
+.nav svg { width: 18px; height: 18px; flex: none; }
+.nav:hover { background: var(--hover); color: var(--text); }
+.nav.on { background: var(--panel2); color: var(--text); }
+.nav.on::before {
+  content: ""; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--grad);
+}
+.nav .pill { margin-left: auto; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--b); color: #fff; font-weight: 700; }
+.side-status { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px 8px 2px; border-top: 1px solid var(--line); }
+.stat { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); }
+.stat b { color: var(--text); font-weight: 600; margin-left: auto; font-size: 12px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); flex: none; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+.dot.warn { background: var(--warn); }
+.dot.live { background: var(--b); box-shadow: 0 0 10px var(--b); }
+.ver { color: var(--dim); font-size: 11.5px; padding-top: 6px; }
+
+/* ---- inject ---- */
+.inj {
+  position: relative; text-align: center; padding: 96px 20px 70px; min-height: 520px;
+  background: radial-gradient(closest-side, rgba(70, 60, 220, .26), rgba(70, 60, 220, .08) 55%, transparent 100%);
+}
+.inj-kicker { letter-spacing: .42em; font-size: 12px; font-weight: 600; color: #8f84ff; text-transform: uppercase; margin-bottom: 22px; padding-left: .42em; }
+.inj-title { margin: 0; font: 600 46px/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
+.inj-title em { color: #a99bff; font-style: italic; }
+.inj-text { color: var(--muted); margin: 26px auto 34px; max-width: 460px; font-size: 14.5px; }
+.inj-list { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-bottom: 30px; }
+.inj-row {
+  display: flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--line2);
+  border-radius: 14px; padding: 12px 14px 12px 18px; min-width: 420px; text-align: left;
+}
+.inj-row .who { flex: 1; min-width: 0; }
+.inj-row .who b { display: block; font-size: 14px; }
+.inj-row .who span { color: var(--dim); font-size: 12px; }
+.inj-row select {
+  background: var(--panel2); color: var(--text); border: 1px solid var(--line2); border-radius: 9px; padding: 6px 8px; font: inherit; font-size: 13px; outline: none;
+}
+.inj-back {
+  display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--line2); background: rgba(19, 19, 30, .7);
+  color: var(--text); border-radius: 99px; padding: 12px 24px; cursor: pointer; font-weight: 600; font-size: 14px;
+}
+.inj-back:hover { border-color: #5a5a85; background: var(--hover); }
+.inj-back svg { width: 16px; height: 16px; }
+
+/* ---- main ---- */
+main { overflow-y: auto; padding: 26px 32px 40px; min-width: 0; }
+.tab { max-width: 1080px; margin: 0 auto; animation: rise .25s ease; }
+@keyframes rise { from { transform: translateY(6px); } }
+.head { display: flex; align-items: center; gap: 14px; margin: 2px 0 6px; flex-wrap: wrap; }
+.head h2 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+.head .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sub { color: var(--muted); margin: 0 0 18px; }
+.count { color: var(--dim); font-size: 13px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line2); background: var(--panel2);
+  border-radius: 10px; padding: 7px 13px; cursor: pointer; font-weight: 600; font-size: 13px;
+  white-space: nowrap;
+}
+.btn:hover { border-color: #47476a; background: var(--hover); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn svg { width: 15px; height: 15px; }
+.btn.primary { background: var(--grad); border-color: transparent; color: #fff; }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn.small { padding: 5px 10px; font-size: 12.5px; }
+.search {
+  background: var(--panel); border: 1px solid var(--line2); border-radius: 10px;
+  padding: 7px 12px; color: var(--text); width: 220px; outline: none; font: inherit; font-size: 13px;
+}
+.search:focus { border-color: var(--a); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; }
+.card h3 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  background: var(--hover); color: var(--muted); letter-spacing: .02em; white-space: nowrap;
+}
+.tag.on { background: rgba(61, 220, 151, .14); color: var(--ok); }
+.tag.new { background: rgba(124, 92, 255, .18); color: #b9a8ff; }
+.tag.warn { background: rgba(255, 181, 71, .14); color: var(--warn); }
+.tag.zen { background: var(--grad); color: #fff; }
+
+/* ---- warnings and toasts ---- */
+.warning {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: rgba(255, 181, 71, .08); border: 1px solid rgba(255, 181, 71, .3); color: #ffd9a0;
+  padding: 11px 14px; border-radius: 12px; margin-bottom: 12px;
+}
+.warning svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--warn); }
+#toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+.toast {
+  background: #1c1c2b; border: 1px solid var(--line2); border-left: 3px solid var(--a);
+  padding: 11px 16px; border-radius: 10px; max-width: 380px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+  animation: rise .2s ease;
+}
+.toast.bad { border-left-color: var(--bad); }
+.toast.ok { border-left-color: var(--ok); }
+
+/* ---- home ---- */
+.hero {
+  position: relative; overflow: hidden; border-radius: 20px;
+  border: 1px solid var(--line2);
+  min-height: 300px; padding: 34px 38px;
+  display: flex; align-items: flex-end;
+  background: #0f0d1c;
+  isolation: isolate;
+}
+.hero-bg, .hero-bg::before, .hero-bg::after { position: absolute; inset: 0; z-index: -1; }
+.hero-bg::before, .hero-bg::after { content: ""; }
+.hero-bg::before {
+  background:
+    radial-gradient(40% 60% at 78% 30%, rgba(124, 92, 255, .55), transparent 70%),
+    radial-gradient(35% 55% at 95% 85%, rgba(255, 46, 151, .45), transparent 70%),
+    radial-gradient(30% 40% at 55% 110%, rgba(61, 220, 151, .16), transparent 70%);
+  animation: drift 16s ease-in-out infinite alternate;
+}
+.hero-bg::after {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: 34px 34px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 25%, #000 75%);
+  mask-image: linear-gradient(100deg, transparent 25%, #000 75%);
+}
+@keyframes drift { to { transform: translate(-4%, 3%) scale(1.08); } }
+.hero-v {
+  position: absolute; right: 30px; top: 6px; z-index: -1;
+  font-size: 180px; font-weight: 900; letter-spacing: -.06em; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .13);
+  user-select: none;
+}
+.eyebrow { color: #c9c0ff; font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.wordmark {
+  margin: 6px 0 2px; font-size: 64px; line-height: 1.02; font-weight: 800; letter-spacing: -.045em;
+  background: linear-gradient(180deg, #fff 30%, #c8bcff); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero-sub { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+.hero-actions { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
+.play {
+  display: inline-flex; align-items: center; gap: 14px;
+  border: 0; border-radius: 14px; cursor: pointer;
+  padding: 14px 26px 14px 20px; color: #fff; text-align: left;
+  background: var(--grad);
+  box-shadow: 0 10px 34px -8px rgba(255, 46, 151, .6), inset 0 1px 0 rgba(255, 255, 255, .25);
+  transition: transform .12s ease, filter .12s ease;
+}
+.play:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.play:active { transform: translateY(1px); }
+.play:disabled { filter: grayscale(.7) brightness(.7); cursor: default; transform: none; }
+.play .icon { width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, .18); display: grid; place-items: center; }
+.play .icon svg { width: 20px; height: 20px; }
+.play b { display: block; font-size: 17px; letter-spacing: -.01em; }
+.play small { display: block; opacity: .85; font-size: 12.5px; }
+.ghost {
+  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); backdrop-filter: blur(6px);
+  border-radius: 14px; padding: 0 18px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 9px;
+}
+.ghost:hover { background: rgba(255, 255, 255, .12); }
+.ghost svg { width: 17px; height: 17px; }
+.hero-note { margin-top: 14px; font-size: 13px; color: #ffd9a0; display: flex; gap: 10px; align-items: center; }
+.hero-note button { background: none; border: 0; color: #fff; text-decoration: underline; cursor: pointer; padding: 0; }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff; animation: turn .8s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+
+.grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-top: 16px; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.news { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.news li { position: relative; padding-left: 18px; color: #d9d7f2; }
+.news li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 7px; height: 7px; border-radius: 2px; background: var(--grad); transform: rotate(45deg); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13.5px; }
+.facts dt { color: var(--dim); }
+.facts dd { margin: 0; text-align: right; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ok-t { color: var(--ok); }
+.bad-t { color: var(--bad); }
+.activity { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; }
+.act { display: flex; gap: 10px; font-size: 13px; }
+.act time { color: var(--dim); font-variant-numeric: tabular-nums; flex: none; }
+.empty { color: var(--dim); font-size: 13px; }
+
+/* ---- versions ---- */
+.builds { display: flex; flex-direction: column; gap: 8px; }
+.build {
+  display: grid; grid-template-columns: 64px 1fr auto; gap: 16px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 12px 16px; cursor: pointer;
+}
+.build:hover { border-color: var(--line2); }
+.build.installed { border-color: rgba(61, 220, 151, .35); background: linear-gradient(90deg, rgba(61, 220, 151, .06), var(--panel) 40%); }
+.vbadge {
+  height: 48px; border-radius: 12px; display: grid; place-items: center;
+  font-weight: 800; font-size: 18px; letter-spacing: -.03em; background: var(--panel2); border: 1px solid var(--line2);
+}
+.build.newest .vbadge { background: var(--grad); border-color: transparent; color: #fff; }
+.btitle { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-weight: 600; }
+.bmeta { color: var(--dim); font-size: 12.5px; margin-top: 2px; }
+.bnote { color: var(--muted); font-size: 13px; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.build.open .bnote { display: none; }
+.bnotes { grid-column: 2 / 4; margin: 2px 0 4px; padding-left: 18px; color: #d9d7f2; display: none; }
+.bnotes li { margin: 4px 0; }
+.build.open .bnotes { display: block; }
+.more { margin: 14px auto 0; display: block; }
+
+/* ---- mods ---- */
+.mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.mod {
+  display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px;
+}
+.mod.off { opacity: .55; }
+.mod.zen { border-color: rgba(124, 92, 255, .45); }
+.micon { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; image-rendering: pixelated; background: var(--panel2); }
+.mletter { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 18px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line2); }
+.mletter.zen { background: var(--grad); color: #fff; border: 0; }
+.mname { font-weight: 600; display: flex; gap: 7px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.mver { color: var(--dim); font-weight: 400; font-size: 12.5px; }
+.mdesc { color: var(--muted); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+.mfile { color: var(--dim); font-size: 11.5px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mbody { min-width: 0; }
+.mname a { color: inherit; text-decoration: none; cursor: pointer; }
+.mname a:hover { text-decoration: underline; }
+.mmeta { color: var(--dim); font-size: 12px; margin-top: 4px; }
+.mupdate { margin-top: 7px; }
+.tag.link { cursor: pointer; background: rgba(27, 217, 106, .13); color: #4be38f; }
+.tag.link:hover { background: rgba(27, 217, 106, .22); }
+.mod .btn.small { justify-self: end; }
+.loading { display: flex; gap: 10px; align-items: center; color: var(--muted); padding: 10px 0; }
+.loading .spin { border-color: rgba(255, 255, 255, .15); border-top-color: var(--a); }
+.switch { position: relative; width: 40px; height: 23px; border-radius: 99px; background: #2c2c42; border: 0; cursor: pointer; flex: none; transition: background .15s; display: inline-block; padding: 0; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch.on { background: var(--a); }
+.switch.on::after { transform: translateX(17px); }
+.switch:disabled { opacity: .4; cursor: default; }
+
+/* ---- logs ---- */
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line2); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; padding: 6px 13px; border-radius: 8px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 13px; }
+.seg button.on { background: var(--panel2); color: var(--text); box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset; }
+.chip { border: 1px solid var(--line2); background: none; border-radius: 99px; padding: 5px 12px; cursor: pointer; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.chip.on { border-color: var(--a); color: #fff; background: rgba(124, 92, 255, .18); }
+.log {
+  margin: 0; background: #07070c; border: 1px solid var(--line); border-radius: var(--r);
+  padding: 14px 16px; height: calc(100vh - 220px); min-height: 260px; overflow: auto;
+  font: 12px/1.55 "Cascadia Mono", Consolas, ui-monospace, monospace; color: #c9c7e0; white-space: pre-wrap; word-break: break-word;
+}
+.log .e { color: #ff8aa1; }
+.log .w { color: #ffcf85; }
+.log .z { color: #c1b2ff; }
+.log .z.e { color: #ff8aa1; }
+.crash-layout { display: grid; grid-template-columns: 300px 1fr; gap: 12px; }
+.crashes { display: flex; flex-direction: column; gap: 6px; height: calc(100vh - 220px); min-height: 260px; overflow-y: auto; }
+.crash { text-align: left; border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.crash:hover { border-color: var(--line2); }
+.crash.on { border-color: var(--a); background: var(--panel2); }
+.crash-why { border: 1px solid var(--line2); background: var(--panel2); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
+.crash-why b { display: block; font-size: 13.5px; margin-bottom: 4px; }
+.crash-why .tip { color: var(--muted); margin-top: 6px; }
+.qi-pick { margin-top: 10px; background: rgba(12,12,24,.8); color: #fff; border: 1px solid var(--line2); border-radius: 8px; padding: 6px 10px; font: inherit; }
+.crash b { display: block; font-size: 12.5px; }
+.crash span { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---- companion ---- */
+#tab-companion { max-width: none; }
+.frame {
+  height: calc(100vh - 118px); min-height: 420px;
+  border: 1px solid var(--line); border-radius: var(--r); overflow: hidden;
+  background: radial-gradient(900px 500px at 0% 0%, rgba(124, 92, 255, .1), transparent 60%), #0c0a12;
+}
+.frame iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+
+/* ---- settings ---- */
+.settings { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; padding-top: 0; }
+.row .label { flex: 1; min-width: 0; }
+.row .label b { display: block; font-weight: 600; }
+.row .label span { color: var(--muted); font-size: 13px; }
+.path { color: var(--dim); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.pcard { text-align: left; border: 1px solid var(--line2); background: var(--panel2); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+.pcard:hover { border-color: #47476a; }
+.pcard.on { border-color: var(--a); box-shadow: 0 0 0 1px var(--a) inset; }
+.pcard b { display: block; }
+.pcard span { color: var(--muted); font-size: 12.5px; }
+
+/* ---- launch sequence ---- */
+#launch { position: fixed; inset: 0; z-index: 70; background: radial-gradient(80% 60% at 50% 38%, #14112c, #04040a 72%); display: grid; place-items: center; overflow: hidden; }
+#launch .lx-box { animation: lxIn .4s cubic-bezier(.2, 1.2, .4, 1); }
+@keyframes lxIn { from { transform: translateY(14px) scale(.97); } }
+.lx-floor {
+  position: absolute; left: -50%; right: -50%; bottom: -28%; height: 72%;
+  background-image: linear-gradient(rgba(124, 92, 255, .5) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 46, 151, .35) 1px, transparent 1px);
+  background-size: 52px 52px; transform: perspective(420px) rotateX(64deg); transform-origin: top;
+  -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%);
+  opacity: .55; animation: lxFloor .9s linear infinite;
+}
+#launch.fast .lx-floor { animation-duration: .22s; opacity: .8; }
+@keyframes lxFloor { to { background-position: 0 52px, 0 0; } }
+.lx-glow { position: absolute; top: 4%; width: 70vmin; height: 70vmin; border-radius: 50%; background: radial-gradient(circle, rgba(124, 92, 255, .42), rgba(255, 46, 151, .12) 45%, transparent 70%); animation: lxBreathe 2.2s ease-in-out infinite; }
+@keyframes lxBreathe { 50% { transform: scale(1.08); opacity: .8; } }
+.lx-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px); }
+.lx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#launch.done .lx-flash { animation: lxFlash .7s ease-out; }
+@keyframes lxFlash { 0% { opacity: .85; } 100% { opacity: 0; } }
+.lx-close { position: absolute; top: 14px; right: 16px; z-index: 2; width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .05); font-size: 20px; cursor: pointer; }
+.lx-close:hover { background: rgba(255, 255, 255, .12); }
+.lx-box { position: relative; z-index: 1; width: min(700px, 92vw); display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.lx-logo svg { width: 84px; height: 84px; filter: drop-shadow(0 0 16px rgba(124, 92, 255, .9)) drop-shadow(0 0 32px rgba(255, 46, 151, .4)); }
+.lx-z { stroke-dasharray: 44; stroke-dashoffset: 44; animation: lxDraw 1s .15s cubic-bezier(.6, 0, .2, 1) forwards; }
+.lx-ring { stroke-dasharray: 90; stroke-dashoffset: 90; animation: lxDraw 1.3s cubic-bezier(.6, 0, .2, 1) forwards; }
+@keyframes lxDraw { to { stroke-dashoffset: 0; } }
+#launch.done .lx-logo svg { animation: lxPop .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes lxPop { 40% { transform: scale(1.25); } }
+.lx-title { position: relative; font-size: 32px; font-weight: 900; letter-spacing: .3em; padding-left: .3em; white-space: nowrap; text-shadow: 0 0 18px rgba(124, 92, 255, .8); }
+.lx-title::before, .lx-title::after { content: attr(data-text); position: absolute; inset: 0; padding-left: .3em; opacity: 0; }
+.lx-title::before { color: #ff2e97; }
+.lx-title::after { color: #3de1ff; }
+.lx-title.glitch::before { animation: lxGlitchA .45s steps(2) 3; }
+.lx-title.glitch::after { animation: lxGlitchB .45s steps(2) 3; }
+@keyframes lxGlitchA { 0% { opacity: .85; transform: translate(-3px, 1px); clip-path: inset(0 0 55% 0); } 50% { opacity: .85; transform: translate(3px, -1px); clip-path: inset(45% 0 0 0); } 100% { opacity: 0; } }
+@keyframes lxGlitchB { 0% { opacity: .85; transform: translate(3px, -1px); clip-path: inset(50% 0 0 0); } 50% { opacity: .85; transform: translate(-3px, 1px); clip-path: inset(0 0 50% 0); } 100% { opacity: 0; } }
+.lx-term {
+  width: 100%; min-height: 236px; padding: 14px 16px; border-radius: 12px;
+  background: rgba(8, 8, 16, .82); border: 1px solid rgba(124, 92, 255, .35);
+  font: 13px/1.75 "Cascadia Mono", Consolas, ui-monospace, monospace; color: #d7d4ef;
+  box-shadow: inset 0 0 40px rgba(124, 92, 255, .12), 0 20px 60px rgba(0, 0, 0, .5);
+}
+.lx-line { display: flex; gap: 12px; white-space: nowrap; overflow: hidden; }
+.lx-line .st { flex: none; width: 54px; color: #6f6d8c; }
+.lx-line .st.run { color: #c9b8ff; }
+.lx-line .st.ok { color: #3ddc97; }
+.lx-line .st.warn { color: #ffb547; }
+.lx-line .st.bad { color: #ff5c7c; }
+.lx-line .note { color: #8c89aa; overflow: hidden; text-overflow: ellipsis; }
+.lx-line .caret { flex: none; width: 7px; height: 14px; margin-top: 5px; background: #c9b8ff; animation: lxBlink .8s steps(1) infinite; }
+@keyframes lxBlink { 50% { opacity: 0; } }
+.lx-bar { width: 100%; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.lx-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7c5cff, #ff2e97); box-shadow: 0 0 14px #ff2e97; transition: width .5s ease; }
+.lx-foot { width: 100%; display: flex; justify-content: space-between; color: #8c89aa; font-size: 12.5px; }
+
+/* ---- Quick Play window ---- */
+body.quick #app { display: none; }
+#quick { position: fixed; inset: 0; background: radial-gradient(70% 55% at 50% 0%, #15123a, #06060f 70%); display: flex; flex-direction: column; overflow: hidden; }
+.q-top { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: rgba(8, 8, 16, .6); }
+.q-top .q-badge { width: 34px; height: 34px; border-radius: 50%; background: #1a1840; display: grid; place-items: center; }
+.q-top .q-badge svg { width: 18px; height: 18px; }
+.q-top b { font-size: 16px; letter-spacing: .01em; }
+.q-tabs { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.q-tab { background: none; border: 0; color: var(--muted); padding: 8px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.q-tab.on { background: #1d1a4a; color: #fff; }
+.q-tab:not(.on):hover { color: #fff; }
+.q-main { flex: 1; min-height: 0; overflow: auto; padding: 22px 28px 26px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.q-seg { display: inline-flex; padding: 5px; border: 1px solid var(--line2); border-radius: 99px; background: rgba(12, 12, 24, .7); }
+.q-seg button { border: 0; background: none; color: var(--muted); padding: 11px 30px; border-radius: 99px; cursor: pointer; font-weight: 600; font-size: 15px; }
+.q-seg button.on { background: #3b2fa6; color: #fff; box-shadow: inset 0 0 0 1px rgba(150, 130, 255, .5); }
+.q-card { width: 100%; max-width: 920px; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line2); border-radius: 26px; background: rgba(12, 12, 26, .72); padding: 14px; }
+.q-left { position: relative; padding: 14px 16px 6px; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(60, 50, 200, .14), transparent 60%); border-radius: 16px; min-height: 380px; }
+.q-leadrow { display: flex; align-items: center; gap: 10px; }
+.q-ico { width: 38px; height: 38px; border-radius: 10px; background: #5a46e8; display: grid; place-items: center; }
+.q-ico svg { width: 22px; height: 22px; }
+.q-pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #3a3680; background: rgba(40, 36, 110, .45); color: #cfcaff; border-radius: 99px; padding: 6px 14px; font-size: 12.5px; }
+.q-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.q-dot.off { background: var(--dim); box-shadow: none; }
+.q-name { margin: 22px 0 8px; font: 600 40px/1.1 Georgia, "Times New Roman", serif; }
+.q-name em { display: block; color: #a99bff; font-style: italic; }
+.q-supp { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+.q-supp span { border: 1px solid var(--line2); border-radius: 8px; padding: 4px 10px; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; }
+.q-desc { color: var(--muted); font-size: 14.5px; max-width: 380px; }
+.q-sub { color: var(--dim); font-size: 12.5px; margin-top: 10px; }
+.q-bottom { margin-top: auto; padding-top: 16px; }
+.q-hint { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; min-height: 20px; margin-bottom: 10px; }
+.q-hint:empty { display: none; }
+.q-go {
+  width: 100%; border: 0; border-radius: 14px; padding: 18px; cursor: pointer; color: #fff; font-weight: 600; font-size: 16px;
+  background: #5b49e0; box-shadow: 0 0 0 4px rgba(91, 73, 224, .18); transition: filter .15s, transform .1s;
+}
+.q-go:hover { filter: brightness(1.1); }
+.q-go:active { transform: scale(.99); }
+.q-go:disabled { filter: grayscale(.7) brightness(.65); cursor: default; }
+.q-plan { color: var(--dim); font-size: 12px; text-align: center; margin-top: 8px; min-height: 16px; }
+.q-right { padding: 14px 18px 8px; display: flex; flex-direction: column; gap: 10px; }
+.q-caps-h { display: flex; justify-content: space-between; color: var(--dim); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; }
+.q-cap { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: rgba(8, 8, 18, .6); font-size: 14px; }
+.q-cap i { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #2e8f63; color: var(--ok); display: grid; place-items: center; flex: none; background: rgba(61, 220, 151, .08); }
+.q-cap i svg { width: 13px; height: 13px; }
+.q-tog { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line2); border-radius: 14px; padding: 14px 16px; background: rgba(8, 8, 18, .6); cursor: pointer; text-align: left; color: var(--text); font: inherit; width: 100%; }
+.q-tog div { flex: 1; }
+.q-tog b { display: block; font-size: 14px; font-weight: 600; }
+.q-tog span { color: var(--dim); font-size: 12px; }
+.q-tog u { width: 52px; height: 30px; border-radius: 99px; background: #14142a; border: 1px solid var(--line2); position: relative; flex: none; transition: background .2s; }
+.q-tog u::after { content: ""; position: absolute; top: 3px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #eee; transition: left .2s; }
+.q-tog.on u { background: #5b49e0; border-color: transparent; }
+.q-tog.on u::after { left: 26px; }
+.q-spacer { flex: 1; }
+.qi { position: relative; width: 100%; max-width: 920px; min-height: 470px; overflow: hidden; border-radius: 26px; }
+.qi-ring { position: absolute; border-radius: 50%; pointer-events: none; }
+.qi-ring.p { border: 1px solid rgba(124, 92, 255, .5); animation: qiPulse 3.6s ease-out infinite; }
+.qi-ring.p.b { border-color: rgba(255, 46, 151, .4); animation-delay: 1.8s; }
+.qi-ring.d { border: 1px dashed rgba(150, 130, 255, .28); }
+.qi-ring.s { background: conic-gradient(from 0deg, rgba(124, 92, 255, 0) 0deg, rgba(124, 92, 255, .32) 70deg, rgba(124, 92, 255, 0) 71deg); animation: qiSweep 6s linear infinite; }
+@keyframes qiPulse { 0% { transform: translate(-50%, -50%) scale(.82); opacity: .9; } 100% { transform: translate(-50%, -50%) scale(1.12); opacity: 0; } }
+@keyframes qiSweep { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes qiSpin { to { transform: rotate(360deg); } }
+@keyframes qiBlink { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes qiLive { 0%, 100% { box-shadow: 0 0 0 0 rgba(61, 220, 151, .55); } 50% { box-shadow: 0 0 0 7px rgba(61, 220, 151, 0); } }
+@keyframes qiGlow { 0%, 100% { box-shadow: 0 0 0 4px rgba(91, 73, 224, .18), 0 0 30px rgba(91, 73, 224, .35); } 50% { box-shadow: 0 0 0 7px rgba(91, 73, 224, .22), 0 0 52px rgba(143, 123, 255, .55); } }
+@keyframes qiShimmer { 0% { background-position: 0 0; } 100% { background-position: 60px 0; } }
+.qi-col { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 22px; }
+.qi-kick { display: flex; align-items: center; gap: 10px; letter-spacing: .42em; font-size: 12px; font-weight: 600; color: #9a8fff; padding-left: .42em; text-transform: uppercase; }
+.qi-kick i { width: 8px; height: 8px; border-radius: 50%; background: #9a8fff; animation: qiBlink 1.6s ease-in-out infinite; }
+.qi-kick i.ok { background: var(--ok); animation: qiLive 2s ease-out infinite; }
+.qi-title { margin: 18px 0 0; font: 600 52px/1.08 Georgia, "Times New Roman", serif; }
+.qi-title em { color: #a99bff; font-style: italic; }
+.qi-text { margin: 20px 0 0; max-width: 460px; font-size: 15px; line-height: 1.5; color: #a9a6c9; }
+.qi-chips { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; justify-content: center; }
+.qi-chip { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; border: 1px solid #2d2b58; background: rgba(20, 18, 60, .6); font-size: 12.5px; color: #c9c5ee; }
+.qi-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.qi-chip i.off { background: var(--bad); }
+.qi-game { margin-top: 30px; width: 600px; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 16px; padding: 15px 18px 15px 20px; border-radius: 18px; border: 1px solid #34335f; background: rgba(14, 14, 34, .78); text-align: left; }
+.qi-game .gi { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, #2a8f4f, #5bd37a); display: grid; place-items: center; flex: none; }
+.qi-game .gi svg { width: 24px; height: 24px; }
+.qi-game .gt { flex: 1; min-width: 0; }
+.qi-game .gt b { display: block; font-size: 15px; }
+.qi-game .gt span { font-size: 12.5px; color: #8e8bb2; }
+.qi-ver { padding: 9px 14px; border-radius: 10px; border: 1px solid #34335f; background: #14132e; font-weight: 600; font-size: 13.5px; }
+.qi-go { margin-top: 22px; width: 600px; max-width: 100%; box-sizing: border-box; border: 0; border-radius: 16px; padding: 19px; cursor: pointer; color: #fff; font-weight: 600; font-size: 17px; background: #5b49e0; animation: qiGlow 2.8s ease-in-out infinite; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.qi-go:hover { filter: brightness(1.1); }
+.qi-note { margin-top: 14px; font-size: 12.5px; color: #8e8bb2; max-width: 520px; }
+.qi-err { margin-top: 14px; font-size: 13px; color: var(--bad); max-width: 520px; }
+.qi-run { position: relative; z-index: 1; display: flex; align-items: center; gap: 40px; padding: 30px 30px 10px; }
+.qi-orb { flex: none; width: 260px; height: 260px; position: relative; }
+.qi-orb .core { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 50% 30%, #a08bff, #5b49e0 55%, #ff2e97); box-shadow: 0 0 60px rgba(124, 92, 255, .65); display: grid; place-items: center; }
+.qi-orb .core svg { width: 52px; height: 52px; }
+.qi-orb.done .core { background: radial-gradient(circle at 50% 30%, #7df0b8, #2fb67a 60%, #1c7f66); box-shadow: 0 0 60px rgba(61, 220, 151, .55); }
+.qi-side { flex: 1; min-width: 0; text-align: left; }
+.qi-side .qi-title { font-size: 44px; }
+.qi-steps { display: flex; flex-direction: column; gap: 9px; margin-top: 24px; }
+.qi-step { padding: 12px 16px; border-radius: 14px; border: 1px solid #25254a; background: rgba(12, 12, 30, .5); }
+.qi-step .row { display: flex; align-items: center; gap: 14px; }
+.qi-step .mark { width: 26px; height: 26px; border-radius: 50%; flex: none; box-sizing: border-box; display: grid; place-items: center; border: 2px dashed #46467a; }
+.qi-step .mark svg { width: 14px; height: 14px; }
+.qi-step .lab { flex: 1; font-weight: 600; font-size: 14.5px; color: #a9a6c9; }
+.qi-step .det { font-size: 12px; color: #cfc8ff; font-variant-numeric: tabular-nums; }
+.qi-step.pending { opacity: .7; }
+.qi-step.done { border-color: #1f5a40; background: rgba(61, 220, 151, .07); }
+.qi-step.done .mark { border: 0; background: var(--ok); }
+.qi-step.done .lab { color: var(--text); }
+.qi-step.done .det { color: #6fd8aa; }
+.qi-step.current { border-color: #4a3fc0; background: rgba(91, 73, 224, .14); box-shadow: 0 0 34px rgba(91, 73, 224, .25); }
+.qi-step.current .mark { border: 3px solid #3b2fa6; border-top-color: #c3b6ff; animation: qiSpin .9s linear infinite; }
+.qi-step.current .lab { color: var(--text); font-weight: 700; }
+.qi-step.warn { border-color: #6b5320; background: rgba(255, 181, 71, .07); }
+.qi-step.warn .mark { border: 0; background: var(--warn); }
+.qi-step.warn .det { color: var(--warn); }
+.qi-prog { margin-top: 16px; height: 6px; border-radius: 99px; background: #17163a; overflow: hidden; }
+.qi-prog div { height: 100%; background: linear-gradient(90deg, #7c5cff, #ff2e97); transition: width .3s; }
+.qi-togs { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; justify-content: center; }
+.qi-tog { display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border-radius: 99px; border: 1px solid #2d2b58; background: rgba(20, 18, 60, .6); color: #c9c5ee; font: inherit; font-size: 12.5px; cursor: pointer; }
+.qi-tog i { width: 26px; height: 15px; border-radius: 99px; background: #14142a; border: 1px solid var(--line2); position: relative; }
+.qi-tog i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; border-radius: 50%; background: #aaa; transition: left .2s; }
+.qi-tog.on i { background: #5b49e0; border-color: transparent; }
+.qi-tog.on i::after { left: 14px; background: #fff; }
+.qi-link { margin-top: 14px; background: none; border: 0; color: #8c89aa; text-decoration: underline; cursor: pointer; font-size: 12.5px; }
+.qi-link:hover { color: #fff; }
+.qi-go:disabled { animation: none; filter: grayscale(.7) brightness(.65); cursor: default; }
+.qi-step.bad { border-color: #7a2a3e; background: rgba(255, 92, 124, .08); }
+.qi-step.bad .mark { border: 2px solid var(--bad); }
+.qi-step .bar { margin-top: 11px; height: 8px; border-radius: 99px; background: #17163a; overflow: hidden; }
+.qi-step .bar div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7c5cff, #ff2e97); background-size: 60px 100%; animation: qiShimmer 1s linear infinite; transition: width .3s; }
+@media (max-width: 760px) { .qi-run { flex-direction: column; } .qi-orb { width: 180px; height: 180px; } .qi-title { font-size: 38px; } }
+@media (max-width: 760px) { .q-card { grid-template-columns: 1fr; } .q-tabs { display: none; } }.q-link:hover { color: #fff; }
+@media (max-width: 560px) {
+  .lx-title { font-size: 20px; }
+  .lx-logo svg { width: 64px; height: 64px; }
+  .lx-term { font-size: 11.5px; min-height: 200px; padding: 12px; }
+  .lx-line .st { width: 46px; }
+}
+
+/* ---- the moment the game or the Companion comes up ---- */
+#moment {
+  position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 65;
+  display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 10px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(124, 92, 255, .96), rgba(255, 46, 151, .96)); font-weight: 700;
+  box-shadow: 0 12px 40px rgba(255, 46, 151, .45), inset 0 0 0 1px rgba(255, 255, 255, .2);
+  animation: mIn .6s cubic-bezier(.2, 1.4, .4, 1);
+}
+#moment .logo { width: 36px; height: 36px; background: rgba(255, 255, 255, .2); box-shadow: none; }
+#moment small { display: block; font-weight: 500; opacity: .85; }
+@keyframes mIn { from { transform: translate(-50%, -30px) scale(.9); opacity: 0; } }
+.nav.pulse { animation: navPulse 1s ease-in-out 3; }
+@keyframes navPulse { 50% { background: rgba(255, 46, 151, .25); box-shadow: 0 0 22px rgba(255, 46, 151, .5); } }
+
+/* ---- offline ---- */
+#offline { position: fixed; inset: 0; background: rgba(6, 6, 10, .88); backdrop-filter: blur(6px); display: grid; place-items: center; z-index: 60; }
+#offline .box { max-width: 420px; text-align: center; padding: 30px; }
+#offline .logo { margin: 0 auto 18px; width: 56px; height: 56px; border-radius: 16px; }
+#offline h2 { margin: 0 0 8px; }
+#offline p { color: var(--muted); margin: 0; }
+
+@media (max-width: 860px) {
+  #app { grid-template-columns: 64px 1fr; }
+  .brand div:last-child, .nav span, .side-status { display: none; }
+  .nav.on::before { left: -14px; }
+  .grid, .crash-layout { grid-template-columns: 1fr; }
+  .wordmark { font-size: 46px; }
+  .hero-v { font-size: 120px; }
+  main { padding: 18px 16px 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .lx-z, .lx-ring { stroke-dashoffset: 0; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M5 4h14v3.2L9.6 17H19v3H5v-3.2L14.4 7H5z" fill="#fff"/></svg></div>
+      <div><b>ZenClient</b><small data-t="launcher">Launcher</small></div>
+    </div>
+    <nav>
+      <button class="nav on" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="home">Home</span></button>
+      <button class="nav" data-tab="companion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4M7 13l3-3 2 2 4-4"/></svg><span data-t="companionTab">Companion</span><span class="dot live" id="companionDot" hidden style="margin-left:auto"></span></button>
+      <button class="nav" data-tab="inject"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 17v3h16v-3"/></svg><span data-t="injectTab">Inject</span><span class="dot live" id="injectDot" hidden style="margin-left:auto"></span></button>
+      <button class="nav" data-tab="versions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".5"/></svg><span data-t="versions">Versions</span><b class="pill" id="updatePill" hidden></b></button>
+      <button class="nav" data-tab="mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5"/></svg><span data-t="mods">Mods</span></button>
+      <button class="nav" data-tab="browse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-t="browse">Browse</span></button>
+      <button class="nav" data-tab="backups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 4h18v3H3zM10 11h4"/></svg><span data-t="backupsTab">Backups</span></button>
+      <button class="nav" data-tab="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M13 15h4"/></svg><span data-t="logs">Logs</span></button>
+      <button class="nav" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-t="settings">Settings</span></button>
+    </nav>
+    <div class="side-status" id="sideStatus"></div>
+  </aside>
+
+  <main>
+    <!-- HOME -->
+    <section class="tab" id="tab-home">
+      <div id="warnings"></div>
+      <div class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-v" id="heroV"></div>
+        <div>
+          <div class="eyebrow" id="heroProfile"></div>
+          <h1 class="wordmark">ZenClient</h1>
+          <div class="hero-sub" id="heroSub"></div>
+          <div class="hero-actions">
+            <button class="play" id="play">
+              <span class="icon"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#fff"/></svg></span>
+              <span><b id="playLabel">…</b><small id="playSub"></small></span>
+            </button>
+            <button class="ghost" id="companionBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-t="openCompanion">Open Companion</span></button>
+          </div>
+          <div class="hero-note" id="heroNote" hidden></div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card"><h3 id="newsTitle"></h3><ul class="news" id="news"></ul></div>
+        <div class="col">
+          <div class="card"><h3 data-t="profile">Profile</h3><dl class="facts" id="facts"></dl></div>
+          <div class="card"><h3 data-t="activity">Activity</h3><div class="activity" id="activity"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPANION: the game's Companion page, shown through the launcher -->
+    <section class="tab" id="tab-companion" hidden>
+      <div class="head">
+        <h2 data-t="companionTab">Companion</h2>
+        <span class="count" id="companionState"></span>
+        <div class="tools">
+          <button class="btn" id="companionPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span data-t="popOut">Own window</span></button>
+        </div>
+      </div>
+      <div class="frame" id="companionFrame"></div>
+    </section>
+
+    <!-- INJECT: loads ZenClient into a game that is already running -->
+    <section class="tab" id="tab-inject" hidden>
+      <div class="inj">
+        <div class="inj-kicker" id="injKicker"></div>
+        <h2 class="inj-title" id="injTitle"></h2>
+        <p class="inj-text" id="injText"></p>
+        <div class="inj-list" id="injList"></div>
+        <button class="inj-back" id="injBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-t="injBack">Back to launch</span></button>
+      </div>
+    </section>
+
+    <!-- VERSIONS -->
+    <section class="tab" id="tab-versions" hidden>
+      <div class="head">
+        <h2 data-t="versions">Versions</h2>
+        <div class="tools">
+          <input class="search" id="buildSearch" data-tp="searchNotes" placeholder="Search the notes">
+          <button class="btn" data-open="builds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-t="openFolder">Open folder</span></button>
+        </div>
+      </div>
+      <p class="sub" id="buildsSub"></p>
+      <div class="builds" id="builds"></div>
+      <button class="btn more" id="moreBuilds" hidden></button>
+    </section>
+
+    <!-- MODS -->
+    <section class="tab" id="tab-mods" hidden>
+      <div class="head">
+        <h2 data-t="mods">Mods</h2>
+        <span class="count" id="modCount"></span>
+        <div class="tools">
+          <button class="btn primary" id="updateAll" hidden></button>
+          <button class="btn" id="checkUpdates" data-t="checkUpdates">Check for updates</button>
+          <input class="search" id="modSearch" data-tp="searchMods" placeholder="Search mods">
+          <button class="btn" data-open="mods"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-t="openFolder">Open folder</span></button>
+        </div>
+      </div>
+      <p class="sub" id="modsSub"></p>
+      <div class="mods" id="mods"></div>
+    </section>
+
+    <!-- BROWSE (Modrinth) -->
+    <section class="tab" id="tab-browse" hidden>
+      <div class="head">
+        <h2>Modrinth</h2>
+        <span class="count" id="mrFor"></span>
+        <div class="seg" id="mrType">
+          <button class="on" data-type="mod" data-t="tMods">Mods</button>
+          <button data-type="resourcepack" data-t="tPacks">Resource packs</button>
+          <button data-type="shader" data-t="tShaders">Shaders</button>
+        </div>
+        <div class="tools">
+          <button class="btn" id="mrFolder" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-t="folder">Folder</span></button>
+          <input class="search" id="mrSearch" data-tp="searchModrinth" placeholder="Search Modrinth" style="width:250px">
+          <div class="seg" id="mrSort">
+            <button class="on" data-sort="relevance" data-t="sRelevance">Relevance</button>
+            <button data-sort="downloads" data-t="sDownloads">Downloads</button>
+            <button data-sort="updated" data-t="sUpdated">Updated</button>
+            <button data-sort="newest" data-t="sNewest">New</button>
+          </div>
+        </div>
+      </div>
+      <p class="sub" id="mrSub"></p>
+      <div class="mods" id="mrResults"></div>
+      <button class="btn more" id="mrMore" hidden data-t="loadMore">Load more</button>
+    </section>
+
+    <!-- BACKUPS of config/zenclient -->
+    <section class="tab" id="tab-backups" hidden>
+      <div class="head">
+        <h2 data-t="backupsTab">Backups</h2>
+        <div class="tools">
+          <button class="btn" data-open="backups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-t="openFolder">Open folder</span></button>
+          <button class="btn primary" id="backupNow" data-t="backupNow">Back up now</button>
+        </div>
+      </div>
+      <p class="sub" id="backupsSub"></p>
+      <div class="card" style="margin-bottom:14px">
+        <div class="row" style="padding:0">
+          <div class="label"><b data-t="autoBackup">Back up when you press Play</b><span data-t="autoBackupSub">Keeps the last 10 automatic backups.</span></div>
+          <button class="switch" id="autoBackup"></button>
+        </div>
+      </div>
+      <div class="builds" id="backupList"></div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="tab" id="tab-logs" hidden>
+      <div class="head">
+        <h2 data-t="logs">Logs</h2>
+        <div class="seg" id="logSeg">
+          <button class="on" data-log="latest" data-t="gameLog">Game log</button>
+          <button data-log="crashes"><span data-t="crashReports">Crash reports</span> <span class="count" id="crashCount"></span></button>
+        </div>
+        <div class="tools" id="logTools">
+          <input class="search" id="logFilter" data-tp="filter" placeholder="Filter" style="width:160px">
+          <button class="chip" id="chipZen">ZenClient</button>
+          <button class="chip" id="chipErr" data-t="problems">Warnings and errors</button>
+          <button class="chip on" id="chipFollow" data-t="follow">Follow</button>
+          <button class="btn small" id="copyLog" data-t="copy">Copy</button>
+          <button class="btn small" data-open="logs" data-t="folder">Folder</button>
+        </div>
+      </div>
+      <div id="logLatest"><pre class="log" id="logText"></pre></div>
+      <div id="logCrashes" hidden>
+        <div class="crash-layout">
+          <div class="crashes" id="crashList"></div>
+          <div><div class="crash-why" id="crashWhy" hidden></div><pre class="log" id="crashText"></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="tab" id="tab-settings" hidden>
+      <div class="head"><h2 data-t="settings">Settings</h2></div>
+      <p class="sub" data-t="settingsSub">Saved for this computer.</p>
+      <div class="settings">
+        <div class="card">
+          <h3 data-t="general">General</h3>
+          <div class="row">
+            <div class="label"><b data-t="language">Language</b><span data-t="languageSub">Auto follows ZenClient's own language.</span></div>
+            <div class="seg" id="langSeg">
+              <button data-lang="" data-t="auto">Auto</button>
+              <button data-lang="en">English</button>
+              <button data-lang="fr">Français</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="label"><b data-t="closeOnPlay">Close the launcher after opening Dawn</b><span data-t="closeOnPlaySub">Otherwise it stays open, for logs and switching versions.</span></div>
+            <button class="switch" id="closeOnPlay"></button>
+          </div>
+          <div class="row">
+            <div class="label"><b data-t="launchFx">Launch animation</b><span data-t="launchFxSub">The full-window launch sequence when you press Play.</span></div>
+            <button class="switch" id="launchFx"></button>
+          </div>
+          <div class="row">
+            <div class="label"><b data-t="sounds">Sounds</b><span data-t="soundsSub">For the launch sequence and when the game comes up.</span></div>
+            <button class="switch" id="sounds"></button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 data-t="dawnProfile">Dawn profile</h3>
+          <p class="sub" data-t="dawnProfileSub" style="margin-top:-4px">The profile ZenClient is installed in. Auto picks the one that already has ZenClient.</p>
+          <div class="profiles" id="profiles"></div>
+        </div>
+        <div class="card">
+          <h3 data-t="folders">Folders</h3>
+          <div id="folders"></div>
+        </div>
+        <div class="card">
+          <h3 data-t="about">About</h3>
+          <p style="margin:0;color:var(--muted)" id="about"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Quick Play (ZenClient Quick Play.exe opens /quick/): only the big button; Play runs the launch sequence, then the window closes -->
+<div id="quick" hidden>
+  <div class="q-top">
+    <div class="q-badge"><svg viewBox="0 0 24 24"><defs><linearGradient id="qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff2e97"/></linearGradient></defs><path d="M6.5 6.5h11l-11 11h11" fill="none" stroke="url(#qg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <b>ZenClient</b>
+    <div class="q-tabs">
+      <button class="q-tab on" data-t="qLaunchTab">Launch</button>
+      <button class="q-tab" id="qFull" data-t="qFullTab">Full launcher</button>
+    </div>
+  </div>
+  <div class="q-main">
+    <div class="q-seg"><button id="qModePlay" class="on" data-t="qClient">Client</button><button id="qModeInject" data-t="qInjection">Injection</button></div>
+    <div class="q-card">
+      <div class="q-left">
+        <div class="q-leadrow">
+          <div class="q-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11l-11 11h11"/></svg></div>
+          <div class="q-pill"><span class="q-dot" id="qDot"></span><span id="qStatus"></span></div>
+        </div>
+        <div class="q-name">Zen<em>Client</em></div>
+        <div class="q-supp"><span data-t="qSupported">Supported</span><b style="font-weight:500">Minecraft 1.21.11 · Fabric</b></div>
+        <div class="q-desc" id="qDesc"></div>
+        <div class="q-sub" id="qSub"></div>
+        <div class="q-bottom">
+          <div class="q-hint" id="qHint"></div>
+          <button class="q-go" id="qPlay"></button>
+          <div class="q-plan" id="qPlan"></div>
+        </div>
+      </div>
+      <div class="q-right">
+        <div class="q-caps-h"><span data-t="qCaps">Included capabilities</span><span id="qBuild"></span></div>
+        <div class="q-cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span data-t="qCap1">Dozens of modules: ESP, HUD, camera, combat, building</span></div>
+        <div class="q-cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span data-t="qCap2">Seed Predictor and Seed World</span></div>
+        <div class="q-cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span data-t="qCap3">Load into a running game (Injection)</span></div>
+        <div class="q-cap"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span data-t="qCap4">Schematic builder, Companion window, backups</span></div>
+        <div class="q-spacer"></div>
+        <button class="q-tog" id="qTogClose"><div><b data-t="qTogClose">Close after launch</b><span data-t="qTogCloseSub">This window closes once the game is up.</span></div><u></u></button>
+        <button class="q-tog" id="qTogFx"><div><b data-t="qTogFx">Launch animation</b><span data-t="qTogFxSub">The full-window launch sequence.</span></div><u></u></button>
+      </div>
+    </div>
+    <div class="qi" id="qInj" hidden></div>
+    <button class="q-link" id="qFullLink" hidden></button>
+  </div>
+</div>
+
+<!-- the launch sequence: every line is a real step (profile, install, backup, Dawn, the game, the Companion) -->
+<div id="launch" hidden>
+  <div class="lx-floor"></div>
+  <div class="lx-glow"></div>
+  <div class="lx-scan"></div>
+  <div class="lx-flash"></div>
+  <button class="lx-close" id="lxClose" aria-label="Close">×</button>
+  <div class="lx-box">
+    <div class="lx-logo"><svg viewBox="0 0 24 24"><defs><linearGradient id="lxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff2e97"/></linearGradient></defs><rect class="lx-ring" x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="none" stroke="url(#lxg)" stroke-width="1.4"/><path class="lx-z" d="M6.5 6.5h11l-11 11h11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="lx-title" id="lxTitle" data-text="ZENCLIENT">ZENCLIENT</div>
+    <div class="lx-term" id="lxTerm"></div>
+    <div class="lx-bar"><i id="lxBar"></i></div>
+    <div class="lx-foot"><span id="lxHint"></span><span id="lxPct">0%</span></div>
+  </div>
+</div>
+<div id="moment" hidden></div>
+<div id="toasts"></div>
+<div id="offline" hidden>
+  <div class="box">
+    <div class="logo"><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M5 4h14v3.2L9.6 17H19v3H5v-3.2L14.4 7H5z" fill="#fff"/></svg></div>
+    <h2 id="offTitle"></h2>
+    <p id="offText"></p>
+  </div>
+</div>
+
+<script>
+'use strict';
+const TOKEN = location.hash.slice(1);
+// opened by ZenClient Quick Play.exe: only the big Play button
+const QUICK = location.pathname.startsWith('/quick');
+const T = {
+  en: {
+    launcher: 'Launcher', home: 'Home', versions: 'Versions', mods: 'Mods', logs: 'Logs', settings: 'Settings',
+    openCompanion: 'Open Companion', profile: 'Profile', activity: 'Activity', searchNotes: 'Search the notes', openFolder: 'Open folder',
+    searchMods: 'Search mods', gameLog: 'Game log', crashReports: 'Crash reports', filter: 'Filter', problems: 'Warnings and errors',
+    follow: 'Follow', copy: 'Copy', folder: 'Folder', settingsSub: 'Saved for this computer.', general: 'General', language: 'Language',
+    languageSub: "Auto follows ZenClient's own language.", auto: 'Auto', closeOnPlay: 'Close the launcher after opening Dawn',
+    closeOnPlaySub: 'Otherwise it stays open, for logs and switching versions.', dawnProfile: 'Dawn profile',
+    dawnProfileSub: 'The profile ZenClient is installed in. Auto picks the one that already has ZenClient.', folders: 'Folders', about: 'About',
+    dawn: 'Dawn', game: 'Minecraft', companion: 'Companion', running: 'Running', closed: 'Closed', notFound: 'Not found', live: 'Live',
+    installedV: 'V{0} installed', notInstalled: 'ZenClient is not installed in this profile yet', upToDate: 'V{0} is the newest build',
+    openDawn: 'Open Dawn', installOpen: 'Install V{0} and open Dawn', updateOpen: 'Update to V{0} and open Dawn',
+    installWhenClosed: 'Install V{0} when the game closes', dawnMissing: 'Dawn not found', waiting: 'Waiting for the game to close',
+    pendingNote: 'V{0} installs as soon as the game closes.', cancel: 'Cancel', gameRunningNote: 'Minecraft is running with ZenClient V{0}.',
+    playSubDawn: 'Dawn signs in and starts the game', whatsNew: "What's new in V{0}", noNotes: 'No notes in this build.',
+    mcVersion: 'Minecraft', loader: 'Loader', modsOn: 'Mods', fabricApi: 'Fabric API', present: 'Present', missing: 'Missing',
+    noActivity: 'Nothing yet. Installs, mod switches and Dawn openings show here.',
+    buildsSub: '{0} builds in {1}', installed: 'Installed', newest: 'Newest', cloud: 'In the cloud', install: 'Install', update: 'Update',
+    rollBack: 'Roll back', forMc: 'For Minecraft {0}', moreBuilds: 'Show {0} older builds without notes', noBuilds: 'No ZenClient builds here.',
+    modsSub: 'Mods in {0}. Changes apply the next time the game starts.', modCount: '{0} on · {1} off', managed: 'Dawn',
+    managedTip: 'Dawn keeps this one itself', otherMc: 'Other Minecraft', noMods: 'No mods match.', noMatch: 'Nothing matches.',
+    noLog: 'No game log yet. It appears once the game has started from this profile.', noCrashes: 'No crash reports. Good.',
+    pickCrash: 'Pick a crash report.', copied: 'Copied', autoProfile: 'Auto',
+    fBuilds: 'ZenClient builds', fGame: 'Game folder', fConfig: 'ZenClient settings', fDawn: 'Dawn', open: 'Open',
+    aboutText: 'ZenClient Launcher {0}. Dawn signs you in and starts Minecraft; this launcher puts the ZenClient build you pick in the Dawn profile, switches the profile\'s mods, shows the logs and opens Dawn. It only runs on this computer (127.0.0.1).',
+    offTitle: 'The launcher has closed', offText: 'It closes itself a few minutes after its window is gone. Double-click "ZenClient Launcher" in your ZenClient folder to open it again.',
+    noKeyTitle: 'Open this from ZenClient Launcher', noKeyText: 'This window needs the key the launcher gives it. Double-click "ZenClient Launcher" in your ZenClient folder.',
+    installedToast: 'V{0} installed', alreadyToast: 'V{0} was already installed', queuedToast: 'The game is using ZenClient right now. V{0} installs as soon as it closes.',
+    dawnOpened: 'Dawn is opening. Press Play on the {0} profile.', modOn: '{0} switched on', modOff: '{0} switched off',
+    w_noBuilds: 'No ZenClient builds in the launcher\'s folder.', w_noDawn: 'Dawn was not found, so the launcher can\'t open it.',
+    w_noProfile: 'No Dawn profile found. Make a Fabric 1.21.11 profile in Dawn first.',
+    w_manyZen: 'Two ZenClient jars are switched on in this profile and the game won\'t start like that. Install one version to fix it.',
+    w_noFabricApi: 'Fabric API is not in this profile\'s mods, and ZenClient needs it.', w_notFabric: 'This profile does not use Fabric; ZenClient only runs on Fabric.',
+    e_noProfile: 'No Dawn profile found.', e_noBuild: 'That build is gone from the folder.', e_wrongMinecraft: 'That build is not made for Minecraft {0}.',
+    e_io: 'Something went wrong: {0}', e_noDawn: 'Dawn was not found.', e_noMod: 'That mod is gone from the folder.',
+    e_managed: 'Dawn manages {0} itself.', e_inUse: 'The game is using {0}. Close Minecraft first.', e_noFolder: 'That folder does not exist yet.',
+    e_noCompanion: 'The Companion is not running. Switch the Companion module on in game.', e_network: 'The launcher did not answer.',
+    browse: 'Browse', searchModrinth: 'Search Modrinth', sRelevance: 'Relevance', sDownloads: 'Downloads', sUpdated: 'Updated', sNewest: 'New',
+    loadMore: 'Load more', mrFor: 'Fabric · {0}', by: 'by {0}', downloadsN: '{0} downloads', updatedAgo: 'updated {0}',
+    mrSub: 'Fabric mods for {0} from modrinth.com. Installing a mod also adds the mods it needs. New mods load the next time the game starts.',
+    installing: 'Installing…', mrInstalled: 'Installed {0}', mrAlready: '{0} is already installed', mrNone: 'No mods found.', mrLoading: 'Loading…',
+    checkUpdates: 'Check for updates', checking: 'Checking…', updateAll: 'Update all ({0})', updateTo: 'Update to {0}', updatingMod: 'Updating…',
+    modUpdated: '{0} updated', modsUpToDate: 'Every mod from Modrinth is up to date', modrinth: 'Modrinth', openModrinth: 'Open on modrinth.com',
+    updatesFound: '{0} updates available', modsUpdatedN: '{0} mods updated',
+    injDetach: 'Detach', injDetached: 'Detached', injDetachNote: 'ZenClient is running in this game', injDetachedNote: 'Detached: Re-attach puts it back, no restart needed',
+    injReattach: 'Re-attach', injReattachedToast: 'ZenClient re-attached: your modules are on again',
+    injAllHooks: 'All {0} hooks went in.', injFailedHooks: '{0} not applied (another mod changed that code): {1}', injDetachedToast: 'ZenClient detached: modules off, hooks removed',
+    qAutoInject: 'Auto-inject when Minecraft opens',
+    crashUnknown: 'The game crashed', crashMods: 'Points at: {0}', crashNoMods: 'No mod named in the stack: likely the game or Java itself.',
+    crashTipGeneric: 'Update or remove the mod it points at, then try again. If it keeps happening, keep this report.',
+    crashTipMemory: 'Out of memory: give the game more RAM in Dawn, or remove heavy mods and shaders.',
+    crashTipMixin: 'Two mods change the same code: update both, or remove one of the mods it names.',
+    crashTipMissing: 'A mod needs another mod that is not installed: add the one the report asks for.',
+    crashTipGraphics: 'A graphics driver problem: update your GPU driver, and turn shaders off to check.',
+    crashTipZen: 'This one is ZenClient\'s: send the report so it can be fixed. Meanwhile, turn off the module you were using.',
+    injectTab: 'Inject', injBack: 'Back to launch', injWaiting: 'WAITING', injReady: 'READY', injProblem: 'CAN\'T INJECT',
+    injWaitTitle: 'Waiting for <em>Minecraft</em>', injWaitText: 'Launch Minecraft (Fabric 1.21.11) and it will appear here automatically.',
+    injReadyTitle: 'Minecraft is <em>running</em>', injReadyText: 'Load ZenClient into the open game: no restart, nothing to put in the mods folder.',
+    injNoAgentTitle: 'The injector is <em>missing</em>', injNoAgentText: 'ZenClient Agent.jar is not in the ZenClient folder next to the builds.',
+    injNoJavaTitle: 'A <em>JDK</em> is needed', injNoJavaText: 'Injecting needs Java with its attach tools (a JDK, for example Eclipse Temurin 21 or newer). Install one, then come back.',
+    injNoBuildsTitle: 'No <em>build</em> to load', injNoBuildsText: 'There is no ZenClient jar in the ZenClient folder.',
+    injectBtn: 'Inject ZenClient {0}', injecting: 'Injecting…', injected: 'ZenClient is now running in the game', injPresent: 'ZenClient is already in that game',
+    injGame: 'Minecraft (process {0})', e_injectFailed: 'Could not inject: {0}',
+    qlLaunching: 'LAUNCHING', qlReadyTitle: 'Ready to <em>launch</em>', qlRunTitle: 'Launching <em>ZenClient</em>', qlCancel: 'Cancel', qlNotInstalled: 'Not installed yet', qlProfile: 'Profile {0}',
+    qlReadyText: 'Starts Minecraft through Dawn with the newest ZenClient build, and shows each step as it happens.', qlLaunchBtn: 'Launch ZenClient',
+    injInjecting: 'INJECTING', injRunTitle: 'Loading <em>ZenClient</em><br>into Minecraft', injRunText: 'Keep playing: nothing to restart.', injDone: 'DONE', injDoneTitle: 'ZenClient is <em>running</em>',
+    injS1: 'Attached to Minecraft', injS2: 'ZenClient loaded into the game', injS3: 'Applying hooks to the game', injS4: 'Starting ZenClient and its resources', injMixins: '{0} mixins read',
+    qiReadyNote: 'Takes a few seconds. The game does a short resource reload at the end.', qiChipAgent: 'Injector ready', qiChipJava: 'Java tools found', qiChipBuild: 'Build {0}', qiProc: 'process {0}', qiCloses: 'This window closes by itself.',
+    qLaunchTab: 'Launch', qFullTab: 'Full launcher', qClient: 'Client', qInjection: 'Injection', qSupported: 'Supported', qCaps: 'Included capabilities', qBuild: 'Build {0}',
+    qCap1: 'Dozens of modules: ESP, HUD, camera, combat, building', qCap2: 'Seed Predictor and Seed World', qCap3: 'Load into a running game (Injection)', qCap4: 'Schematic builder, Companion window, backups',
+    qTogClose: 'Close after launch', qTogCloseSub: 'This window closes once the game is up.', qTogFx: 'Launch animation', qTogFxSub: 'The full-window launch sequence.',
+    qLaunchBtn: 'Launch ZenClient  →', qInjectBtn: 'Inject ZenClient  →', qWaitBtn: 'Waiting for Minecraft…', qReady: 'Ready to launch', qRunning: 'Minecraft is running', qNotRunning: 'Minecraft is not running',
+    qDescPlay: 'Starts Minecraft through Dawn with the newest ZenClient build installed, then shows what is happening.', qDescInject: 'Loads ZenClient into a Minecraft that is already open: no restart, nothing in the mods folder.',
+    companionTab: 'Companion', popOut: 'Own window', companionLive: 'Live from the game', companionOff: 'Waiting for the game (Companion module on)',
+    launchFx: 'Launch animation', launchFxSub: 'The full-window launch sequence when you press Play.',
+    sounds: 'Sounds', soundsSub: 'For the launch sequence and when the game comes up.',
+    lxProfile: 'Profile {0} · {1}', lxInstall: 'Installing ZenClient V{0}', lxQueued: 'installs when the game closes', lxReady: 'ZenClient V{0} in place',
+    lxMods: '{0} mods on · Fabric API', lxAlready: 'Minecraft is already running {0}', lxBackup: 'Backing up ZenClient data', lxNoBackup: 'automatic backup is off',
+    lxDawn: 'Opening Dawn', lxPressPlay: 'press Play in Dawn', lxWaitGame: 'Waiting for Minecraft', lxNoGame: 'no game after 10 minutes',
+    lxZen: 'ZenClient {0} loaded', lxCompanion: 'Connecting the Companion', lxNoCompanion: 'Companion module is off', lxLoaded: 'ZENCLIENT LOADED',
+    lxStopped: 'Stopped at the step marked FAIL. Close this to go back.',
+    mGame: 'Minecraft started', mGameSub: 'ZenClient {0} loaded', mLive: 'Companion connected', mLiveSub: 'Live in the Companion tab',
+    qFull: 'Open the full launcher',
+    tMods: 'Mods', tPacks: 'Resource packs', tShaders: 'Shaders',
+    mrSubPacks: 'Resource packs for Minecraft {0} from modrinth.com. Switch them on in Options › Resource Packs.',
+    mrSubShaders: 'Shader packs for Iris from modrinth.com. Pick one in Options › Video Settings › Shader Packs.',
+    backupsTab: 'Backups', backupNow: 'Back up now', autoBackup: 'Back up when you press Play', autoBackupSub: 'Keeps the last 10 automatic backups.',
+    backupsSub: "ZenClient's settings, waypoints, stashes, Seed Diff finds, Sus Chunks and Flipper history, saved in {0}. OneDrive copies them to your other computers too.",
+    kManual: 'Saved by you', kAuto: 'Before playing', kUndo: 'Before a restore', restore: 'Restore', restoreSure: 'Click again to restore',
+    noBackups: 'No backups yet.', filesN: '{0} files', fromPc: 'from {0}', backedUp: 'Backed up', restored: 'Restored {0} files. Your data from before is saved as a backup too.',
+    e_gameOpen: 'Close Minecraft first: it would write its own data back over the restore when it closes.',
+    e_offline: "Couldn't reach Modrinth: {0}", e_noVersion: 'Modrinth has no version of this mod for Minecraft {0} with Fabric.'
+  },
+  fr: {
+    launcher: 'Lanceur', home: 'Accueil', versions: 'Versions', mods: 'Mods', logs: 'Journaux', settings: 'Réglages',
+    openCompanion: 'Ouvrir le Compagnon', profile: 'Profil', activity: 'Activité', searchNotes: 'Chercher dans les notes', openFolder: 'Ouvrir le dossier',
+    searchMods: 'Chercher un mod', gameLog: 'Journal du jeu', crashReports: 'Rapports de crash', filter: 'Filtrer', problems: 'Avertissements et erreurs',
+    follow: 'Suivre', copy: 'Copier', folder: 'Dossier', settingsSub: 'Enregistrés pour cet ordinateur.', general: 'Général', language: 'Langue',
+    languageSub: 'Auto suit la langue de ZenClient.', auto: 'Auto', closeOnPlay: 'Fermer le lanceur après avoir ouvert Dawn',
+    closeOnPlaySub: 'Sinon il reste ouvert, pour les journaux et changer de version.', dawnProfile: 'Profil Dawn',
+    dawnProfileSub: 'Le profil où ZenClient est installé. Auto prend celui qui a déjà ZenClient.', folders: 'Dossiers', about: 'À propos',
+    dawn: 'Dawn', game: 'Minecraft', companion: 'Compagnon', running: 'Lancé', closed: 'Fermé', notFound: 'Introuvable', live: 'En direct',
+    installedV: 'V{0} installée', notInstalled: "ZenClient n'est pas encore installé dans ce profil", upToDate: 'V{0} est la plus récente',
+    openDawn: 'Ouvrir Dawn', installOpen: 'Installer la V{0} et ouvrir Dawn', updateOpen: 'Passer à la V{0} et ouvrir Dawn',
+    installWhenClosed: 'Installer la V{0} à la fermeture du jeu', dawnMissing: 'Dawn introuvable', waiting: 'En attente de la fermeture du jeu',
+    pendingNote: "La V{0} s'installe dès que le jeu se ferme.", cancel: 'Annuler', gameRunningNote: 'Minecraft tourne avec ZenClient V{0}.',
+    playSubDawn: 'Dawn te connecte et lance le jeu', whatsNew: 'Nouveautés de la V{0}', noNotes: 'Pas de notes dans cette version.',
+    mcVersion: 'Minecraft', loader: 'Loader', modsOn: 'Mods', fabricApi: 'Fabric API', present: 'Présent', missing: 'Manquant',
+    noActivity: "Rien pour l'instant. Les installations, mods activés et ouvertures de Dawn s'affichent ici.",
+    buildsSub: '{0} versions dans {1}', installed: 'Installée', newest: 'Plus récente', cloud: 'Dans le cloud', install: 'Installer', update: 'Mettre à jour',
+    rollBack: 'Revenir', forMc: 'Pour Minecraft {0}', moreBuilds: 'Afficher {0} anciennes versions sans notes', noBuilds: 'Aucune version de ZenClient ici.',
+    modsSub: 'Mods de {0}. Les changements comptent au prochain lancement du jeu.', modCount: '{0} actifs · {1} désactivés', managed: 'Dawn',
+    managedTip: 'Dawn gère celui-ci lui-même', otherMc: 'Autre Minecraft', noMods: 'Aucun mod ne correspond.', noMatch: 'Rien ne correspond.',
+    noLog: "Pas encore de journal. Il apparaît une fois le jeu lancé depuis ce profil.", noCrashes: 'Aucun rapport de crash. Tant mieux.',
+    pickCrash: 'Choisis un rapport de crash.', copied: 'Copié', autoProfile: 'Auto',
+    fBuilds: 'Versions de ZenClient', fGame: 'Dossier du jeu', fConfig: 'Réglages de ZenClient', fDawn: 'Dawn', open: 'Ouvrir',
+    aboutText: "ZenClient Launcher {0}. Dawn te connecte et lance Minecraft ; ce lanceur met la version de ZenClient choisie dans le profil Dawn, active ou désactive les mods du profil, montre les journaux et ouvre Dawn. Il ne tourne que sur cet ordinateur (127.0.0.1).",
+    offTitle: "Le lanceur s'est fermé", offText: 'Il se ferme tout seul quelques minutes après la fermeture de sa fenêtre. Double-clique sur « ZenClient Launcher » dans ton dossier ZenClient pour le rouvrir.',
+    noKeyTitle: 'Ouvre ceci depuis ZenClient Launcher', noKeyText: 'Cette fenêtre a besoin de la clé que donne le lanceur. Double-clique sur « ZenClient Launcher » dans ton dossier ZenClient.',
+    installedToast: 'V{0} installée', alreadyToast: 'La V{0} était déjà installée', queuedToast: "Le jeu utilise ZenClient en ce moment. La V{0} s'installe dès qu'il se ferme.",
+    dawnOpened: "Dawn s'ouvre. Appuie sur Jouer pour le profil {0}.", modOn: '{0} activé', modOff: '{0} désactivé',
+    w_noBuilds: 'Aucune version de ZenClient dans le dossier du lanceur.', w_noDawn: "Dawn est introuvable, le lanceur ne peut donc pas l'ouvrir.",
+    w_noProfile: "Aucun profil Dawn trouvé. Crée d'abord un profil Fabric 1.21.11 dans Dawn.",
+    w_manyZen: 'Deux jars ZenClient sont activés dans ce profil et le jeu ne démarrera pas comme ça. Installe une seule version pour corriger.',
+    w_noFabricApi: "Fabric API n'est pas dans les mods de ce profil, et ZenClient en a besoin.", w_notFabric: "Ce profil n'utilise pas Fabric ; ZenClient ne tourne que sur Fabric.",
+    e_noProfile: 'Aucun profil Dawn trouvé.', e_noBuild: "Cette version n'est plus dans le dossier.", e_wrongMinecraft: "Cette version n'est pas faite pour Minecraft {0}.",
+    e_io: "Quelque chose s'est mal passé : {0}", e_noDawn: 'Dawn est introuvable.', e_noMod: "Ce mod n'est plus dans le dossier.",
+    e_managed: 'Dawn gère {0} lui-même.', e_inUse: "Le jeu utilise {0}. Ferme d'abord Minecraft.", e_noFolder: "Ce dossier n'existe pas encore.",
+    e_noCompanion: "Le Compagnon ne tourne pas. Active le module Compagnon en jeu.", e_network: "Le lanceur n'a pas répondu.",
+    browse: 'Explorer', searchModrinth: 'Chercher sur Modrinth', sRelevance: 'Pertinence', sDownloads: 'Téléchargements', sUpdated: 'Mis à jour', sNewest: 'Nouveaux',
+    loadMore: 'Voir plus', mrFor: 'Fabric · {0}', by: 'par {0}', downloadsN: '{0} téléchargements', updatedAgo: 'mis à jour {0}',
+    mrSub: "Mods Fabric pour {0} depuis modrinth.com. Installer un mod ajoute aussi les mods dont il a besoin. Les nouveaux mods se chargent au prochain lancement du jeu.",
+    installing: 'Installation…', mrInstalled: '{0} installé', mrAlready: '{0} est déjà installé', mrNone: 'Aucun mod trouvé.', mrLoading: 'Chargement…',
+    checkUpdates: 'Chercher des mises à jour', checking: 'Recherche…', updateAll: 'Tout mettre à jour ({0})', updateTo: 'Passer en {0}', updatingMod: 'Mise à jour…',
+    modUpdated: '{0} mis à jour', modsUpToDate: 'Tous les mods de Modrinth sont à jour', modrinth: 'Modrinth', openModrinth: 'Ouvrir sur modrinth.com',
+    updatesFound: '{0} mises à jour disponibles', modsUpdatedN: '{0} mods mis à jour',
+    injDetach: 'Détacher', injDetached: 'Détaché', injDetachNote: 'ZenClient tourne dans ce jeu', injDetachedNote: 'Détaché : Rattacher le remet, sans redémarrer',
+    injReattach: 'Rattacher', injReattachedToast: 'ZenClient rattaché : tes modules sont rallumés',
+    injAllHooks: 'Les {0} hooks sont en place.', injFailedHooks: '{0} non appliqués (un autre mod a modifié ce code) : {1}', injDetachedToast: 'ZenClient détaché : modules coupés, hooks retirés',
+    qAutoInject: 'Injecter dès que Minecraft s\'ouvre',
+    crashUnknown: 'Le jeu a planté', crashMods: 'En cause : {0}', crashNoMods: 'Aucun mod nommé dans la pile : sûrement le jeu ou Java lui-même.',
+    crashTipGeneric: 'Mets à jour ou retire le mod en cause, puis réessaie. Si ça recommence, garde ce rapport.',
+    crashTipMemory: 'Plus de mémoire : donne plus de RAM au jeu dans Dawn, ou retire des mods lourds et les shaders.',
+    crashTipMixin: 'Deux mods modifient le même code : mets-les à jour, ou retire un des mods nommés.',
+    crashTipMissing: 'Un mod a besoin d\'un autre mod qui n\'est pas installé : ajoute celui que le rapport demande.',
+    crashTipGraphics: 'Un problème de pilote graphique : mets à jour le pilote de ta carte, et coupe les shaders pour vérifier.',
+    crashTipZen: 'Celui-ci vient de ZenClient : envoie le rapport pour qu\'il soit corrigé. En attendant, coupe le module que tu utilisais.',
+    injectTab: 'Injecter', injBack: 'Retour au lancement', injWaiting: 'EN ATTENTE', injReady: 'PRÊT', injProblem: 'INJECTION IMPOSSIBLE',
+    injWaitTitle: 'En attente de <em>Minecraft</em>', injWaitText: 'Lance Minecraft (Fabric 1.21.11) et il apparaîtra ici automatiquement.',
+    injReadyTitle: 'Minecraft est <em>lancé</em>', injReadyText: 'Charge ZenClient dans le jeu ouvert : pas de redémarrage, rien à mettre dans le dossier mods.',
+    injNoAgentTitle: 'L\'injecteur est <em>absent</em>', injNoAgentText: 'ZenClient Agent.jar n\'est pas dans le dossier ZenClient, à côté des versions.',
+    injNoJavaTitle: 'Un <em>JDK</em> est nécessaire', injNoJavaText: 'L\'injection demande Java avec ses outils d\'attache (un JDK, par exemple Eclipse Temurin 21 ou plus). Installe-en un, puis reviens.',
+    injNoBuildsTitle: 'Aucune <em>version</em> à charger', injNoBuildsText: 'Il n\'y a aucun jar ZenClient dans le dossier ZenClient.',
+    injectBtn: 'Injecter ZenClient {0}', injecting: 'Injection…', injected: 'ZenClient tourne maintenant dans le jeu', injPresent: 'ZenClient est déjà dans ce jeu',
+    injGame: 'Minecraft (processus {0})', e_injectFailed: 'Injection impossible : {0}',
+    qlLaunching: 'LANCEMENT', qlReadyTitle: 'Prêt à <em>lancer</em>', qlRunTitle: 'Lancement de <em>ZenClient</em>', qlCancel: 'Annuler', qlNotInstalled: 'Pas encore installé', qlProfile: 'Profil {0}',
+    qlReadyText: 'Lance Minecraft via Dawn avec la dernière version de ZenClient, et montre chaque étape au fur et à mesure.', qlLaunchBtn: 'Lancer ZenClient',
+    injInjecting: 'INJECTION', injRunTitle: 'Chargement de <em>ZenClient</em><br>dans Minecraft', injRunText: 'Continue de jouer : rien à redémarrer.', injDone: 'TERMINÉ', injDoneTitle: 'ZenClient <em>tourne</em>',
+    injS1: 'Attaché à Minecraft', injS2: 'ZenClient chargé dans le jeu', injS3: 'Application des modifications au jeu', injS4: 'Démarrage de ZenClient et de ses ressources', injMixins: '{0} mixins lus',
+    qiReadyNote: 'Quelques secondes. Le jeu recharge brièvement ses ressources à la fin.', qiChipAgent: 'Injecteur prêt', qiChipJava: 'Outils Java trouvés', qiChipBuild: 'Version {0}', qiProc: 'processus {0}', qiCloses: 'Cette fenêtre se ferme toute seule.',
+    qLaunchTab: 'Lancer', qFullTab: 'Lanceur complet', qClient: 'Client', qInjection: 'Injection', qSupported: 'Compatible', qCaps: 'Fonctions incluses', qBuild: 'Version {0}',
+    qCap1: 'Des dizaines de modules : ESP, HUD, caméra, combat, construction', qCap2: 'Prédiction de seed et Monde de la seed', qCap3: 'Chargement dans un jeu ouvert (Injection)', qCap4: 'Constructeur de schémas, fenêtre Compagnon, sauvegardes',
+    qTogClose: 'Fermer après le lancement', qTogCloseSub: 'Cette fenêtre se ferme quand le jeu est lancé.', qTogFx: 'Animation de lancement', qTogFxSub: 'La séquence de lancement en plein écran.',
+    qLaunchBtn: 'Lancer ZenClient  →', qInjectBtn: 'Injecter ZenClient  →', qWaitBtn: 'En attente de Minecraft…', qReady: 'Prêt à lancer', qRunning: 'Minecraft est lancé', qNotRunning: 'Minecraft n\'est pas lancé',
+    qDescPlay: 'Lance Minecraft via Dawn avec la dernière version de ZenClient installée, puis montre ce qui se passe.', qDescInject: 'Charge ZenClient dans un Minecraft déjà ouvert : sans redémarrage, rien dans le dossier mods.',
+    companionTab: 'Compagnon', popOut: 'Fenêtre à part', companionLive: 'En direct du jeu', companionOff: 'En attente du jeu (module Compagnon activé)',
+    launchFx: 'Animation de lancement', launchFxSub: 'La séquence de lancement plein écran quand tu appuies sur Jouer.',
+    sounds: 'Sons', soundsSub: 'Pour la séquence de lancement et quand le jeu démarre.',
+    lxProfile: 'Profil {0} · {1}', lxInstall: 'Installation de ZenClient V{0}', lxQueued: "s'installe à la fermeture du jeu", lxReady: 'ZenClient V{0} en place',
+    lxMods: '{0} mods activés · Fabric API', lxAlready: 'Minecraft tourne déjà {0}', lxBackup: 'Sauvegarde des données de ZenClient', lxNoBackup: 'sauvegarde automatique désactivée',
+    lxDawn: 'Ouverture de Dawn', lxPressPlay: 'appuie sur Jouer dans Dawn', lxWaitGame: 'En attente de Minecraft', lxNoGame: 'pas de jeu après 10 minutes',
+    lxZen: 'ZenClient {0} chargé', lxCompanion: 'Connexion du Compagnon', lxNoCompanion: 'module Compagnon désactivé', lxLoaded: 'ZENCLIENT CHARGÉ',
+    lxStopped: "Arrêté à l'étape marquée FAIL. Ferme ceci pour revenir.",
+    mGame: 'Minecraft a démarré', mGameSub: 'ZenClient {0} chargé', mLive: 'Compagnon connecté', mLiveSub: "En direct dans l'onglet Compagnon",
+    qFull: 'Ouvrir le lanceur complet',
+    tMods: 'Mods', tPacks: 'Packs de ressources', tShaders: 'Shaders',
+    mrSubPacks: 'Packs de ressources pour Minecraft {0} depuis modrinth.com. Active-les dans Options › Packs de ressources.',
+    mrSubShaders: 'Packs de shaders pour Iris depuis modrinth.com. Choisis-en un dans Options › Graphismes › Packs de shaders.',
+    backupsTab: 'Sauvegardes', backupNow: 'Sauvegarder', autoBackup: 'Sauvegarder quand tu appuies sur Jouer', autoBackupSub: 'Garde les 10 dernières sauvegardes automatiques.',
+    backupsSub: 'Réglages, points de passage, stashs, trouvailles du Diff de seed, Sus Chunks et historique de l\'Achat-revente de ZenClient, enregistrés dans {0}. OneDrive les copie aussi sur tes autres ordinateurs.',
+    kManual: 'Faite par toi', kAuto: 'Avant de jouer', kUndo: 'Avant une restauration', restore: 'Restaurer', restoreSure: 'Clique encore pour restaurer',
+    noBackups: 'Pas encore de sauvegarde.', filesN: '{0} fichiers', fromPc: 'depuis {0}', backedUp: 'Sauvegardé', restored: '{0} fichiers restaurés. Tes données d\'avant sont aussi gardées en sauvegarde.',
+    e_gameOpen: "Ferme d'abord Minecraft : il réécrirait ses propres données par-dessus la restauration en se fermant.",
+    e_offline: 'Impossible de joindre Modrinth : {0}', e_noVersion: "Modrinth n'a pas de version de ce mod pour Minecraft {0} avec Fabric."
+  }
+};
+let LANG = 'en';
+let S = null;
+let TAB = 'home';
+let builds = null;
+let mods = null;
+let showOld = false;
+let logMode = 'latest';
+let logRaw = '';
+let crashes = [];
+let crashFile = null;
+let PLAN = null;
+let busy = false;
+let fails = 0;
+const seen = {};
+const stamps = {};
+
+const $ = id => document.getElementById(id);
+function t(key, ...args) {
+  let s = (T[LANG] && T[LANG][key]) ?? T.en[key] ?? key;
+  args.forEach((v, i) => { s = s.split('{' + i + '}').join(v); });
+  return s;
+}
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) {
+    for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+/** Redraw a part only when its data changed, so buttons under the mouse are not swapped out every poll. */
+function changed(part, data) {
+  const s = JSON.stringify(data) + '|' + LANG;
+  if (seen[part] === s) return false;
+  seen[part] = s;
+  return true;
+}
+async function api(path, body) {
+  const opts = body === undefined
+    ? { headers: { 'X-Token': TOKEN } }
+    : { method: 'POST', headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error(String(r.status));
+  return (r.headers.get('content-type') || '').includes('json') ? r.json() : r.text();
+}
+function toast(text, kind) {
+  const el = h('div', { class: 'toast ' + (kind || ''), text });
+  $('toasts').append(el);
+  setTimeout(() => el.remove(), 4500);
+}
+function failToast(r, name) {
+  toast(t('e_' + r.error, r.detail || name || ''), 'bad');
+}
+function size(n) {
+  return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+}
+function date(ms) {
+  return new Date(ms).toLocaleString(LANG === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function notes(b) {
+  return (LANG === 'fr' && b.notesFr && b.notesFr.length ? b.notesFr : b.notesEn) || [];
+}
+const ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>';
+
+// ---- language ----
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
+}
+
+// ---- polling ----
+async function poll() {
+  try {
+    const s = await api('/api/state');
+    fails = 0;
+    $('offline').hidden = true;
+    if (s.lang !== LANG) {
+      LANG = s.lang;
+      applyLang();
+    }
+    S = s;
+    render();
+  } catch (e) {
+    if (++fails >= 2) offline(t('offTitle'), t('offText'));
+  }
+  setTimeout(poll, document.hidden ? 5000 : 2000);
+}
+function offline(title, text) {
+  $('offTitle').textContent = title;
+  $('offText').textContent = text;
+  $('offline').hidden = false;
+}
+async function refreshLists(force) {
+  if (!S) return;
+  if (force || stamps.builds !== S.buildsStamp || stamps.modsStamp !== S.modsStamp || stamps.profile !== (S.profile && S.profile.id)) {
+    stamps.builds = S.buildsStamp;
+    stamps.modsStamp = S.modsStamp;
+    stamps.profile = S.profile && S.profile.id;
+    try {
+      [builds, mods] = await Promise.all([api('/api/builds'), api('/api/mods')]);
+    } catch (e) {
+      return;
+    }
+    mrStatusLoad(false);
+  }
+  renderVersions();
+  renderMods();
+  renderBrowse();
+}
+
+function render() {
+  renderSide();
+  renderHome();
+  renderQuick();
+  renderSettings();
+  watchMoments();
+  refreshLists(false);
+}
+
+// ---- sidebar ----
+function renderSide() {
+  const d = S.dawn || {};
+  const g = S.game || {};
+  $('companionDot').hidden = !S.companion;
+  $('companionState').textContent = S.companion ? t('companionLive') : t('companionOff');
+  $('companionPop').disabled = !S.companion;
+  const data = [d.found, d.running, g.running, g.release, S.companion, S.version];
+  if (!changed('side', data)) return;
+  const stat = (label, dot, value) => h('div', { class: 'stat' }, h('span', { class: 'dot ' + dot }), label, h('b', { text: value }));
+  $('sideStatus').replaceChildren(...[
+    stat(t('dawn'), d.running ? 'ok' : d.found ? '' : 'warn', d.running ? t('running') : d.found ? t('closed') : t('notFound')),
+    stat(t('game'), g.running ? 'ok' : '', g.running ? (g.release > 1 ? 'V' + g.release : t('running')) : t('closed')),
+    S.companion ? stat(t('companion'), 'live', t('live')) : null,
+    h('div', { class: 'ver', text: 'ZenClient Launcher ' + S.version })
+  ].filter(Boolean));
+}
+
+// ---- home ----
+function plan() {
+  const inst = S.installed ? S.installed.release : 0;
+  const nw = S.newest;
+  const running = S.game && S.game.running;
+  if (S.pending) return { label: t('waiting'), sub: 'V' + inst + ' → V' + S.pending.release, disabled: true };
+  if (nw && nw.release > inst) {
+    if (running) return { label: t('installWhenClosed', nw.release), sub: 'V' + inst + ' → V' + nw.release, install: nw.file, release: nw.release };
+    if (!S.dawn.found) return { label: t('install') + ' V' + nw.release, sub: t('dawnMissing'), install: nw.file, release: nw.release, noPlay: true };
+    return { label: inst ? t('updateOpen', nw.release) : t('installOpen', nw.release), sub: inst ? 'V' + inst + ' → V' + nw.release : t('notInstalled'), install: nw.file, release: nw.release };
+  }
+  if (!S.dawn.found) return { label: t('dawnMissing'), sub: '', disabled: true };
+  return { label: t('openDawn'), sub: t('playSubDawn') };
+}
+function renderHome() {
+  const p = S.profile;
+  const inst = S.installed ? S.installed.release : 0;
+  PLAN = plan();
+  if (changed('warnings', S.warnings)) {
+    $('warnings').replaceChildren(...S.warnings.map(w => {
+      const el = h('div', { class: 'warning' });
+      el.innerHTML = ICON_WARN;
+      el.append(h('span', { text: t('w_' + w) }));
+      return el;
+    }));
+  }
+  if (changed('hero', [p, inst, S.newest && S.newest.release, PLAN, S.companion, S.game, busy])) {
+    $('heroV').textContent = inst ? 'V' + inst : '';
+    $('heroProfile').replaceChildren(...(p ? [
+      h('span', { text: p.name }),
+      h('span', { text: '·', style: 'opacity:.5' }),
+      h('span', { text: p.loader || '' })
+    ] : []));
+    $('heroSub').textContent = inst
+      ? (S.newest && S.newest.release <= inst ? t('installedV', inst) + ' · ' + t('upToDate', inst) : t('installedV', inst))
+      : t('notInstalled');
+    $('playLabel').textContent = PLAN.label;
+    $('playSub').textContent = PLAN.sub;
+    $('play').disabled = !!PLAN.disabled || busy;
+    $('companionBtn').hidden = !S.companion;
+    const note = $('heroNote');
+    note.replaceChildren();
+    if (S.pending) {
+      note.append(h('span', { class: 'spin' }), h('span', { text: t('pendingNote', S.pending.release) }), h('button', { text: t('cancel'), onclick: cancelPending }));
+    } else if (S.game && S.game.running && S.game.release > 1) {
+      note.append(h('span', { text: t('gameRunningNote', S.game.release) }));
+    }
+    note.hidden = !note.childNodes.length;
+  }
+  const nw = S.newest;
+  if (changed('news', [nw && nw.release, nw && notes(nw)])) {
+    $('newsTitle').textContent = nw ? t('whatsNew', nw.release) : t('whatsNew', '?');
+    const list = nw ? notes(nw) : [];
+    $('news').replaceChildren(...(list.length ? list.map(n => h('li', { text: n })) : [h('li', { class: 'empty', text: t('noNotes'), style: 'padding:0' })]));
+  }
+  if (changed('facts', p)) {
+    const row = (k, v, cls) => [h('dt', { text: k }), h('dd', { class: cls || null, text: v })];
+    $('facts').replaceChildren(...(p ? [
+      ...row(t('mcVersion'), p.minecraft || '?'),
+      ...row(t('loader'), p.loader || '?'),
+      ...row(t('modsOn'), p.mods + ' / ' + p.modsTotal),
+      ...row(t('fabricApi'), p.fabricApi ? t('present') : t('missing'), p.fabricApi ? 'ok-t' : 'bad-t')
+    ] : []));
+  }
+  if (changed('activity', S.events)) {
+    $('activity').replaceChildren(...(S.events.length
+      ? S.events.map(e => h('div', { class: 'act' }, h('time', { text: e.time }), h('span', { text: LANG === 'fr' ? e.fr : e.en })))
+      : [h('div', { class: 'empty', text: t('noActivity') })]));
+  }
+  const pill = $('updatePill');
+  const update = nw && nw.release > inst;
+  pill.hidden = !update;
+  pill.textContent = update ? 'V' + nw.release : '';
+}
+function renderQuick() {
+  if (!QUICK) return;
+  const inst = S.installed ? S.installed.release : 0;
+  const p = S.profile;
+  if (!changed('quick', [inst, p && p.name, PLAN, S.warnings, S.game, LX.on])) return;
+  $('qSub').textContent = [inst ? 'V' + inst : t('notInstalled'), p ? p.name : ''].filter(Boolean).join(' · ');
+  $('qPlay').disabled = !PLAN || !!PLAN.disabled || LX.on;
+  $('qPlan').textContent = PLAN ? PLAN.label : '';
+  qRender();
+  $('qHint').textContent = S.warnings.length ? t('w_' + S.warnings[0]) : S.game && S.game.running && S.game.release > 1 ? t('gameRunningNote', S.game.release) : '';
+}
+async function onPlay() {
+  const p = PLAN;
+  if (!p || p.disabled || busy) return;
+  if ((fxOn() || QUICK) && !p.noPlay) return launchSequence(p);
+  busy = true;
+  renderHome();
+  try {
+    if (p.install) {
+      const r = await api('/api/install', { file: p.install });
+      if (!r.ok) return failToast(r);
+      if (r.result === 'queued') return toast(t('queuedToast', p.release));
+      toast(t(r.result === 'already' ? 'alreadyToast' : 'installedToast', p.release), 'ok');
+      if (p.noPlay) return;
+    }
+    const r = await api('/api/play', {});
+    if (!r.ok) return failToast(r);
+    toast(t('dawnOpened', S.profile ? S.profile.name : ''), 'ok');
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  } finally {
+    busy = false;
+    poll1();
+  }
+}
+// ---- launch sequence: a line per real step, typed out, with the tunnel floor and sounds ----
+const LX = { on: false, total: 1, done: 0 };
+// Quick Play shows the launch steps in its own window; this is what it draws
+const QL = { on: false, done: false, steps: [], v: 0 };
+const STATUS = { ok: '[ OK ]', warn: '[ !! ]', bad: '[FAIL]', skip: '[ -- ]' };
+let AC = null;
+const fxOn = () => !(S && S.settings && S.settings.launchFx === false);
+const soundsOn = () => !(S && S.settings && S.settings.sounds === false);
+
+/** Small synthesized sounds (no files): a tick per line, a blip per result, a rising charge and a chord at the end. */
+function sfx(kind) {
+  if (!soundsOn()) return;
+  try {
+    AC = AC || new AudioContext();
+  } catch (e) {
+    return;
+  }
+  const now = AC.currentTime;
+  const tone = (freq, at, dur, type, vol, to) => {
+    const o = AC.createOscillator();
+    const g = AC.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, now + at);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, now + at + dur);
+    g.gain.setValueAtTime(0.0001, now + at);
+    g.gain.exponentialRampToValueAtTime(vol, now + at + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + at + dur);
+    o.connect(g).connect(AC.destination);
+    o.start(now + at);
+    o.stop(now + at + dur + 0.03);
+  };
+  if (kind === 'tick') tone(1500, 0, 0.035, 'square', 0.02);
+  else if (kind === 'ok') tone(880, 0, 0.08, 'triangle', 0.05);
+  else if (kind === 'warn') tone(260, 0, 0.14, 'sawtooth', 0.035);
+  else if (kind === 'charge') tone(90, 0, 1.3, 'sawtooth', 0.025, 900);
+  else if (kind === 'done') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.07, 0.7, 'triangle', 0.055));
+    tone(60, 0, 0.5, 'sine', 0.18, 30);
+  }
+}
+
+function lxOpen(total) {
+  LX.on = true;
+  LX.total = total;
+  LX.done = 0;
+  if (QUICK) {
+    QL.on = true;
+    QL.done = false;
+    QL.steps = [];
+    QL.v++;
+    sfx('charge');
+    qRender();
+    return;
+  }
+  const el = $('launch');
+  el.classList.remove('done', 'fast');
+  $('lxTerm').replaceChildren();
+  $('lxTitle').textContent = 'ZENCLIENT';
+  $('lxTitle').dataset.text = 'ZENCLIENT';
+  $('lxTitle').classList.remove('glitch');
+  $('lxHint').textContent = '';
+  lxProgress();
+  el.hidden = false;
+  sfx('charge');
+}
+function lxClose() {
+  LX.on = false;
+  $('launch').hidden = true;
+  QL.on = false;
+  QL.v++;
+  if (QUICK) qRender();
+}
+function lxProgress() {
+  if (QUICK) {
+    QL.v++;
+    qRender();
+    return;
+  }
+  const pct = Math.round(Math.min(1, LX.done / LX.total) * 100);
+  $('lxBar').style.width = pct + '%';
+  $('lxPct').textContent = pct + '%';
+}
+function lxLine(text) {
+  const st = h('span', { class: 'st run', text: '[ .. ]' });
+  const body = h('span');
+  const caret = h('span', { class: 'caret' });
+  const note = h('span', { class: 'note' });
+  $('lxTerm').append(h('div', { class: 'lx-line' }, st, body, caret, note));
+  sfx('tick');
+  const typed = new Promise(done => {
+    let i = 0;
+    const timer = setInterval(() => {
+      i = Math.min(text.length, i + 2);
+      body.textContent = text.slice(0, i);
+      if (i >= text.length) {
+        clearInterval(timer);
+        done();
+      }
+    }, 16);
+  });
+  return { st, caret, note, typed };
+}
+/** One line: typed out, then its work runs (the caret blinks meanwhile) and the result is stamped on it. */
+async function qlStep(text, work) {
+  const step = { label: text, state: 'current', note: '' };
+  QL.steps.push(step);
+  QL.v++;
+  qRender();
+  sfx('tick');
+  await new Promise(r => setTimeout(r, 350));
+  let state = 'ok';
+  let note = '';
+  try {
+    const r = work ? await work() : 'ok';
+    if (Array.isArray(r)) [state, note] = r;
+    else if (r) state = r;
+  } catch (e) {
+    state = 'bad';
+    note = e && e.message ? e.message : String(e);
+  }
+  step.state = state;
+  step.note = note;
+  LX.done++;
+  QL.v++;
+  qRender();
+  sfx(state === 'ok' || state === 'skip' ? 'ok' : 'warn');
+  if (state === 'bad') throw new Error(note);
+}
+async function lxStep(text, work) {
+  if (QUICK) return qlStep(text, work);
+  const line = lxLine(text);
+  await line.typed;
+  let state = 'ok';
+  let note = '';
+  try {
+    const r = work ? await work() : 'ok';
+    if (Array.isArray(r)) [state, note] = r;
+    else if (r) state = r;
+  } catch (e) {
+    state = 'bad';
+    note = e && e.message ? e.message : String(e);
+  }
+  line.caret.remove();
+  line.st.className = 'st ' + state;
+  line.st.textContent = STATUS[state];
+  line.note.textContent = note ? '— ' + note : '';
+  sfx(state === 'ok' || state === 'skip' ? 'ok' : 'warn');
+  LX.done++;
+  lxProgress();
+  if (state === 'bad') throw new Error(note);
+}
+/** True once cond() holds on a fresh state (checked every second), false after ms or when the overlay is closed. */
+function lxWait(cond, ms) {
+  return new Promise(done => {
+    const until = Date.now() + ms;
+    const check = async () => {
+      if (!LX.on) return done(false);
+      await poll1();
+      if (cond()) return done(true);
+      if (Date.now() > until) return done(false);
+      setTimeout(check, 1000);
+    };
+    check();
+  });
+}
+function lxDone() {
+  if (QUICK) {
+    QL.done = true;
+    QL.v++;
+    qRender();
+    sfx('done');
+    setTimeout(() => {
+      if (!LX.on) return;
+      window.close();
+      lxClose();
+    }, 2600);
+    return;
+  }
+  const el = $('launch');
+  el.classList.add('done', 'fast');
+  $('lxTitle').textContent = t('lxLoaded');
+  $('lxTitle').dataset.text = t('lxLoaded');
+  $('lxTitle').classList.add('glitch');
+  sfx('done');
+  setTimeout(() => {
+    if (!LX.on) return;
+    if (QUICK) {
+      // Quick Play's job is done once the game is up (the launcher behind it closes itself a few minutes later)
+      window.close();
+      lxClose();
+      return;
+    }
+    lxClose();
+    if (S && S.companion) setTab('companion');
+    if (S && S.settings && S.settings.closeOnPlay) api('/api/quit', {}).catch(() => {});
+  }, 2600);
+}
+async function launchSequence(p) {
+  const prof = S.profile || {};
+  const inst = S.installed ? S.installed.release : 0;
+  // profile, install or ready, mods, backup, Dawn, the game, ZenClient loaded, the Companion
+  lxOpen(8);
+  try {
+    await lxStep(t('lxProfile', prof.name || '?', prof.loader || ''));
+    if (p.install) {
+      await lxStep(t('lxInstall', p.release), async () => {
+        const r = await api('/api/install', { file: p.install });
+        if (!r.ok) throw new Error(t('e_' + r.error, r.detail || ''));
+        return r.result === 'queued' ? ['warn', t('lxQueued')] : 'ok';
+      });
+    } else {
+      await lxStep(t('lxReady', inst || '?'));
+    }
+    await lxStep(t('lxMods', prof.mods || 0), () => prof.fabricApi ? 'ok' : ['warn', t('w_noFabricApi')]);
+    if (S.game && S.game.running) {
+      await lxStep(t('lxAlready', S.game.release > 1 ? '· ZenClient V' + S.game.release : ''));
+      LX.done = LX.total;
+      lxProgress();
+      return lxDone();
+    }
+    await lxStep(t('lxBackup'), async () => {
+      const r = await api('/api/play', {});
+      if (!r.ok) throw new Error(t('e_' + r.error, r.detail || ''));
+      return r.backup ? ['ok', r.backup] : r.backupError ? ['warn', r.backupError] : ['skip', t('lxNoBackup')];
+    });
+    await lxStep(t('lxDawn'), () => ['ok', t('lxPressPlay')]);
+    $('lxHint').textContent = t('lxPressPlay');
+    await lxStep(t('lxWaitGame'), async () => (await lxWait(() => S.game && S.game.running, 10 * 60000)) ? 'ok' : ['warn', t('lxNoGame')]);
+    if (!LX.on) return;
+    $('lxHint').textContent = '';
+    $('launch').classList.add('fast');
+    await lxStep(t('lxZen', S.game && S.game.release > 1 ? 'V' + S.game.release : ''));
+    await lxStep(t('lxCompanion'), async () => (await lxWait(() => S.companion, 25000)) ? 'ok' : ['skip', t('lxNoCompanion')]);
+    if (LX.on) lxDone();
+  } catch (e) {
+    $('lxHint').textContent = t('lxStopped');
+  } finally {
+    poll1();
+  }
+}
+
+// ---- the moment the game or the Companion comes up (also when started from Dawn directly) ----
+let wasRunning = null;
+let wasLive = null;
+let momentTimer = 0;
+function watchMoments() {
+  const running = !!(S.game && S.game.running);
+  const live = !!S.companion;
+  if (!LX.on) {
+    if (wasLive === false && live) moment(t('mLive'), t('mLiveSub'), true);
+    else if (wasRunning === false && running) moment(t('mGame'), t('mGameSub', S.game.release > 1 ? 'V' + S.game.release : ''), false);
+  }
+  wasRunning = running;
+  wasLive = live;
+}
+function moment(title, sub, companion) {
+  const el = $('moment');
+  const logo = h('div', { class: 'logo' });
+  logo.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4h14v3.2L9.6 17H19v3H5v-3.2L14.4 7H5z" fill="#fff"/></svg>';
+  el.replaceChildren(logo, h('div', null, title, h('small', { text: sub })));
+  el.hidden = false;
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  sfx('done');
+  if (companion) {
+    const nav = document.querySelector('.nav[data-tab="companion"]');
+    nav.classList.remove('pulse');
+    void nav.offsetWidth;
+    nav.classList.add('pulse');
+  }
+  clearTimeout(momentTimer);
+  momentTimer = setTimeout(() => { el.hidden = true; }, 4500);
+}
+
+async function cancelPending() {
+  try { await api('/api/cancel', {}); } catch (e) {}
+  poll1();
+}
+async function poll1() {
+  try {
+    S = await api('/api/state');
+    render();
+  } catch (e) {}
+}
+
+// ---- versions ----
+function renderVersions() {
+  if (!builds || !S) return;
+  const q = $('buildSearch').value.trim().toLowerCase();
+  const inst = S.installed ? S.installed.release : 0;
+  const newest = S.newest ? S.newest.release : 0;
+  if (!changed('builds', [builds, q, inst, showOld, S.game && S.game.running, S.pending])) return;
+  $('buildsSub').textContent = t('buildsSub', builds.length, S.buildsFolder);
+  const withNotes = builds.filter(b => b.notesEn.length || b.cloud);
+  const old = builds.filter(b => !b.notesEn.length && !b.cloud);
+  let shown = showOld || q ? builds : withNotes;
+  if (q) shown = shown.filter(b => ('v' + b.release + ' ' + b.file + ' ' + notes(b).join(' ')).toLowerCase().includes(q));
+  $('builds').replaceChildren(...(shown.length ? shown.map(b => buildRow(b, inst, newest)) : [h('div', { class: 'empty', text: builds.length ? t('noMatch') : t('noBuilds') })]));
+  const more = $('moreBuilds');
+  more.hidden = showOld || !!q || !old.length;
+  more.textContent = t('moreBuilds', old.length);
+}
+function buildRow(b, inst, newest) {
+  const list = notes(b);
+  let action;
+  if (b.installed) action = h('span', { class: 'tag on', text: '✓ ' + t('installed') });
+  else if (!b.compatible) action = h('button', { class: 'btn small', disabled: true, text: t('forMc', b.minecraft) });
+  else {
+    const label = !inst ? t('install') : b.release > inst ? t('update') : b.release < inst ? t('rollBack') : t('install');
+    action = h('button', { class: 'btn small' + (b.release > inst ? ' primary' : ''), text: label, onclick: ev => { ev.stopPropagation(); installBuild(b); } });
+  }
+  const row = h('div', { class: 'build' + (b.installed ? ' installed' : '') + (b.release === newest ? ' newest' : '') },
+    h('div', { class: 'vbadge', text: 'V' + b.release }),
+    h('div', { style: 'min-width:0' },
+      h('div', { class: 'btitle' }, 'ZenClient V' + b.release,
+        b.release === newest ? h('span', { class: 'tag new', text: t('newest') }) : null,
+        b.cloud ? h('span', { class: 'tag', text: '☁ ' + t('cloud') }) : null,
+        !b.compatible ? h('span', { class: 'tag warn', text: t('otherMc') }) : null),
+      h('div', { class: 'bmeta', text: [date(b.modified), size(b.size), b.file, b.minecraft ? 'MC ' + b.minecraft : ''].filter(Boolean).join(' · ') }),
+      h('div', { class: 'bnote', text: list[0] || t('noNotes') })),
+    action,
+    h('ul', { class: 'bnotes' }, ...(list.length ? list.map(n => h('li', { text: n })) : [h('li', { class: 'empty', text: t('noNotes') })]))
+  );
+  row.addEventListener('click', () => row.classList.toggle('open'));
+  return row;
+}
+async function installBuild(b) {
+  try {
+    const r = await api('/api/install', { file: b.file });
+    if (!r.ok) return failToast(r);
+    if (r.result === 'queued') toast(t('queuedToast', b.release));
+    else toast(t(r.result === 'already' ? 'alreadyToast' : 'installedToast', b.release), 'ok');
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+  await poll1();
+  refreshLists(true);
+}
+
+// ---- mods ----
+function renderMods() {
+  if (!mods || !S) return;
+  const q = $('modSearch').value.trim().toLowerCase();
+  const n = countUpdates();
+  $('updateAll').hidden = !n;
+  $('updateAll').textContent = t('updateAll', n);
+  $('checkUpdates').disabled = mr.checking;
+  $('checkUpdates').textContent = mr.checking ? t('checking') : t('checkUpdates');
+  if (!changed('mods', [mods, q, mr.status && mr.status.files, mr.updating])) return;
+  const on = mods.filter(m => m.enabled).length;
+  $('modCount').textContent = t('modCount', on, mods.length - on);
+  $('modsSub').textContent = t('modsSub', S.profile ? S.profile.name : '?');
+  const shown = q ? mods.filter(m => (m.name + ' ' + m.id + ' ' + m.file + ' ' + m.description).toLowerCase().includes(q)) : mods;
+  $('mods').replaceChildren(...(shown.length ? shown.map(modCard) : [h('div', { class: 'empty', text: t('noMods') })]));
+}
+function modCard(m) {
+  const icon = m.icon
+    ? h('img', { class: 'micon', src: m.icon, alt: '' })
+    : h('div', { class: 'mletter' + (m.zenclient ? ' zen' : ''), text: (m.name || m.file).trim().charAt(0).toUpperCase() });
+  const sw = h('button', {
+    class: 'switch' + (m.enabled ? ' on' : ''), disabled: m.managed, title: m.managed ? t('managedTip') : null,
+    'aria-pressed': String(m.enabled), 'aria-label': m.name,
+    onclick: () => toggleMod(m, !m.enabled)
+  });
+  const st = mr.status && mr.status.files ? mr.status.files[m.file] : null;
+  const updating = !!mr.updating[m.file];
+  return h('div', { class: 'mod' + (m.enabled ? '' : ' off') + (m.zenclient ? ' zen' : '') },
+    icon,
+    h('div', { class: 'mbody' },
+      h('div', { class: 'mname' }, m.name, m.version ? h('span', { class: 'mver', text: m.version }) : null,
+        m.zenclient ? h('span', { class: 'tag zen', text: 'ZenClient' }) : null,
+        m.managed ? h('span', { class: 'tag', text: '🔒 ' + t('managed'), title: t('managedTip') }) : null,
+        st && st.slug ? h('span', { class: 'tag link', text: t('modrinth'), title: t('openModrinth'), onclick: () => openLink(st.slug) }) : null,
+        !m.compatible ? h('span', { class: 'tag warn', text: t('otherMc') }) : null),
+      m.description ? h('div', { class: 'mdesc', text: m.description }) : null,
+      h('div', { class: 'mfile mono', text: m.file + ' · ' + size(m.size) }),
+      st && st.latest && !m.managed ? h('div', { class: 'mupdate' }, h('button', {
+        class: 'btn small primary', disabled: updating, onclick: () => updateMod(m, false),
+        text: updating ? t('updatingMod') : t('updateTo', st.latest) + (st.latestType && st.latestType !== 'release' ? ' (' + st.latestType + ')' : '')
+      })) : null),
+    sw);
+}
+function countUpdates() {
+  return mods && mr.status && mr.status.files ? mods.filter(m => !m.managed && mr.status.files[m.file] && mr.status.files[m.file].latest).length : 0;
+}
+async function updateMod(m, quiet) {
+  mr.updating[m.file] = true;
+  renderMods();
+  let done = false;
+  try {
+    const r = await api('/api/modrinth/update', { file: m.file });
+    if (!r.ok) failToast(r, m.name);
+    else {
+      done = true;
+      if (!quiet) toast(t('modUpdated', m.name), 'ok');
+    }
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+  delete mr.updating[m.file];
+  if (!quiet) {
+    await poll1();
+    await refreshLists(true);
+  }
+  return done;
+}
+async function updateAll() {
+  const list = mods.filter(m => !m.managed && mr.status && mr.status.files[m.file] && mr.status.files[m.file].latest);
+  let n = 0;
+  for (const m of list) {
+    if (await updateMod(m, true)) n++;
+  }
+  if (n) toast(t('modsUpdatedN', n), 'ok');
+  await poll1();
+  await refreshLists(true);
+}
+function openLink(slug) {
+  if (slug) api('/api/link', { slug }).catch(() => {});
+}
+
+// ---- Modrinth ----
+const mr = { type: 'mod', q: '', sort: 'relevance', hits: [], total: 0, seq: 0, loading: false, loaded: false, error: '', installing: {}, updating: {}, status: null, checking: false };
+async function mrLoad(reset) {
+  if (mr.loading && !reset) return;
+  const seq = ++mr.seq;
+  if (reset) mr.hits = [];
+  mr.loading = true;
+  renderBrowse();
+  try {
+    const r = await api('/api/modrinth/search?type=' + mr.type + '&q=' + encodeURIComponent(mr.q) + '&sort=' + mr.sort + '&offset=' + mr.hits.length);
+    if (seq !== mr.seq) return;
+    if (!r.ok) mr.error = t('e_offline', r.detail);
+    else {
+      mr.error = '';
+      mr.hits = mr.hits.concat(r.hits);
+      mr.total = r.total || 0;
+    }
+  } catch (e) {
+    if (seq === mr.seq) mr.error = t('e_network');
+  } finally {
+    if (seq === mr.seq) {
+      mr.loading = false;
+      renderBrowse();
+    }
+  }
+}
+async function mrStatusLoad(force) {
+  if (force) {
+    mr.checking = true;
+    renderMods();
+  }
+  try {
+    const r = await api('/api/modrinth/status' + (force ? '?force=1' : ''));
+    if (r.ok) {
+      mr.status = r;
+      if (force) {
+        const n = countUpdates();
+        toast(n ? t('updatesFound', n) : t('modsUpToDate'), n ? '' : 'ok');
+      }
+    } else if (force) failToast(r);
+  } catch (e) {
+    if (force) toast(t('e_network'), 'bad');
+  }
+  mr.checking = false;
+  renderMods();
+  renderBrowse();
+}
+function compact(n) {
+  try {
+    return new Intl.NumberFormat(LANG === 'fr' ? 'fr-FR' : 'en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  } catch (e) {
+    return String(n);
+  }
+}
+function ago(iso) {
+  const s = (Date.parse(iso) - Date.now()) / 1000;
+  const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' });
+  for (const [unit, sec] of [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) {
+    if (Math.abs(s) >= sec) return rtf.format(Math.round(s / sec), unit);
+  }
+  return rtf.format(0, 'minute');
+}
+function renderBrowse() {
+  if (!S) return;
+  const installed = new Set(mr.status && mr.status.projects ? mr.status.projects : []);
+  const mc = S.profile ? S.profile.minecraft : '';
+  if (!changed('browse', [mr.type, mr.hits, mr.loading, mr.error, mr.installing, [...installed], mc, S.profile && S.profile.name])) return;
+  $('mrFor').textContent = mc && mr.type === 'mod' ? t('mrFor', mc) : '';
+  $('mrSub').textContent = mr.type === 'resourcepack' ? t('mrSubPacks', mc || '?') : mr.type === 'shader' ? t('mrSubShaders') : t('mrSub', S.profile ? S.profile.name : '?');
+  $('mrFolder').hidden = mr.type === 'mod';
+  const kids = mr.hits.map(x => hitCard(x, installed.has(x.project_id)));
+  if (mr.error) kids.push(h('div', { class: 'empty', text: mr.error }));
+  else if (!mr.hits.length && !mr.loading) kids.push(h('div', { class: 'empty', text: t('mrNone') }));
+  if (mr.loading) kids.push(h('div', { class: 'loading' }, h('span', { class: 'spin' }), t('mrLoading')));
+  $('mrResults').replaceChildren(...kids);
+  $('mrMore').hidden = mr.loading || !mr.hits.length || mr.hits.length >= mr.total;
+}
+function hitCard(x, installed) {
+  const icon = x.icon
+    ? h('img', { class: 'micon', src: x.icon, alt: '', loading: 'lazy', style: 'image-rendering:auto' })
+    : h('div', { class: 'mletter', text: (x.title || '?').charAt(0).toUpperCase() });
+  const busy = !!mr.installing[x.project_id];
+  const action = installed
+    ? h('span', { class: 'tag on', text: '✓ ' + t('installed') })
+    : h('button', { class: 'btn small primary', disabled: busy, text: busy ? t('installing') : t('install'), onclick: () => mrInstall(x) });
+  return h('div', { class: 'mod' }, icon,
+    h('div', { class: 'mbody' },
+      h('div', { class: 'mname' }, h('a', { text: x.title, title: t('openModrinth'), onclick: () => openLink(x.slug) }),
+        x.author ? h('span', { class: 'mver', text: t('by', x.author) }) : null),
+      x.description ? h('div', { class: 'mdesc', text: x.description }) : null,
+      h('div', { class: 'mmeta', text: [t('downloadsN', compact(x.downloads || 0)), x.date_modified ? t('updatedAgo', ago(x.date_modified)) : ''].filter(Boolean).join(' · ') })),
+    action);
+}
+async function mrInstall(x) {
+  mr.installing[x.project_id] = true;
+  renderBrowse();
+  try {
+    const r = await api('/api/modrinth/install', { project: x.project_id, type: mr.type });
+    if (!r.ok) failToast(r, x.title);
+    else if (r.result === 'already') toast(t('mrAlready', x.title));
+    else toast(t('mrInstalled', r.added.join(', ')), 'ok');
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+  delete mr.installing[x.project_id];
+  await poll1();
+  await refreshLists(true);
+}
+async function toggleMod(m, on) {
+  try {
+    const r = await api('/api/mod', { file: m.file, enabled: on });
+    if (!r.ok) return failToast(r, m.name);
+    toast(t(on ? 'modOn' : 'modOff', m.name), 'ok');
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+  await poll1();
+  refreshLists(true);
+}
+
+// ---- backups ----
+let bk = null;
+let bkBusy = false;
+let bkArmed = null;
+async function loadBackups() {
+  try {
+    bk = await api('/api/backups');
+  } catch (e) {
+    return;
+  }
+  renderBackups();
+}
+function renderBackups() {
+  if (!bk) return;
+  if (!changed('backups', [bk, bkBusy, bkArmed, LANG])) return;
+  $('backupsSub').textContent = t('backupsSub', bk.folder);
+  $('autoBackup').classList.toggle('on', !!bk.auto);
+  $('backupNow').disabled = bkBusy;
+  const kindLabel = { manual: t('kManual'), auto: t('kAuto'), undo: t('kUndo') };
+  $('backupList').replaceChildren(...(bk.list.length ? bk.list.map(b => {
+    const info = b.info || {};
+    const armed = bkArmed === b.file;
+    return h('div', { class: 'build' + (b.kind === 'manual' ? ' installed' : '') },
+      h('div', { class: 'vbadge', style: 'font-size:13px', text: info.release ? 'V' + info.release : '—' }),
+      h('div', { style: 'min-width:0' },
+        h('div', { class: 'btitle' }, date(b.time || 0), h('span', { class: 'tag' + (b.kind === 'manual' ? ' on' : ''), text: kindLabel[b.kind] })),
+        h('div', { class: 'bmeta', text: [info.profile, info.computer ? t('fromPc', info.computer) : '', info.files != null ? t('filesN', info.files) : '', b.size ? size(b.size) : ''].filter(Boolean).join(' · ') }),
+        h('div', { class: 'bnote mono', text: b.file })),
+      h('button', {
+        class: 'btn small' + (armed ? ' primary' : ''), disabled: bkBusy || b.broken,
+        text: armed ? t('restoreSure') : t('restore'),
+        onclick: () => restoreBackup(b.file)
+      }));
+  }) : [h('div', { class: 'empty', text: t('noBackups') })]));
+}
+async function backupNow() {
+  bkBusy = true;
+  renderBackups();
+  try {
+    const r = await api('/api/backup', {});
+    if (!r.ok) failToast(r);
+    else toast(t('backedUp'), 'ok');
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+  bkBusy = false;
+  await loadBackups();
+}
+/** First click arms the button, the second within 5 seconds restores. */
+async function restoreBackup(file) {
+  if (bkArmed !== file) {
+    bkArmed = file;
+    renderBackups();
+    setTimeout(() => { if (bkArmed === file) { bkArmed = null; renderBackups(); } }, 5000);
+    return;
+  }
+  bkArmed = null;
+  bkBusy = true;
+  renderBackups();
+  try {
+    const r = await api('/api/restore', { file });
+    if (!r.ok) failToast(r);
+    else toast(t('restored', r.files), 'ok');
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+  bkBusy = false;
+  await loadBackups();
+}
+
+// ---- logs ----
+const chips = { zen: false, err: false, follow: true };
+async function loadLogs() {
+  try {
+    const l = await api('/api/logs');
+    logRaw = l.latest || '';
+    crashes = l.crashes || [];
+  } catch (e) {
+    return;
+  }
+  renderLog();
+  renderCrashes();
+}
+function renderLog() {
+  const pre = $('logText');
+  const q = $('logFilter').value.trim().toLowerCase();
+  if (!changed('log', [logRaw.length, logRaw.slice(-200), q, chips.zen, chips.err])) return;
+  const atBottom = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
+  let lines = logRaw.split(/\r?\n/);
+  if (chips.zen) lines = lines.filter(l => /zenclient/i.test(l));
+  if (chips.err) lines = lines.filter(l => /\/(WARN|ERROR|FATAL)\]|Exception|^\s+at /.test(l));
+  if (q) lines = lines.filter(l => l.toLowerCase().includes(q));
+  if (lines.length > 4000) lines = lines.slice(-4000);
+  const frag = document.createDocumentFragment();
+  if (!logRaw) frag.append(h('span', { class: 'empty', text: t('noLog') }));
+  for (const l of lines) {
+    let cls = '';
+    if (/\/(ERROR|FATAL)\]|Exception|^\s+at /.test(l)) cls = 'e';
+    else if (/\/WARN\]/.test(l)) cls = 'w';
+    if (/zenclient/i.test(l)) cls += ' z';
+    frag.append(cls ? h('span', { class: cls.trim(), text: l + '\n' }) : document.createTextNode(l + '\n'));
+  }
+  pre.replaceChildren(frag);
+  if (chips.follow && atBottom || chips.follow && !pre.dataset.seen) pre.scrollTop = pre.scrollHeight;
+  pre.dataset.seen = '1';
+}
+function renderCrashes() {
+  $('crashCount').textContent = crashes.length ? '(' + crashes.length + ')' : '';
+  if (!changed('crashes', [crashes, crashFile])) return;
+  $('crashList').replaceChildren(...(crashes.length ? crashes.map(c => h('button', {
+    class: 'crash' + (c.file === crashFile ? ' on' : ''), onclick: () => openCrash(c.file)
+  }, h('b', { text: date(c.time) }), h('span', { text: c.title || c.file }))) : [h('div', { class: 'empty', text: t('noCrashes') })]));
+  if (!crashFile) $('crashText').textContent = crashes.length ? t('pickCrash') : '';
+}
+// A plain reading of a crash report: what broke, which mod it points at, and what usually helps
+const CRASH_MODS = [
+  ['fr.allan.zenclient', 'ZenClient'], ['net.caffeinemc', 'Sodium'], ['me.jellysquid', 'Sodium'], ['net.irisshaders', 'Iris'], ['net.coderbot', 'Iris'],
+  ['fi.dy.masa.litematica', 'Litematica'], ['fi.dy.masa.malilib', 'MaLiLib'], ['com.terraformersmc.modmenu', 'Mod Menu'], ['dev.tr7zw.entityculling', 'Entity Culling'],
+  ['net.raphimc.immediatelyfast', 'ImmediatelyFast'], ['org.embeddedt.modernfix', 'ModernFix'], ['de.maxhenkel.voicechat', 'Simple Voice Chat'], ['com.seibel.distanthorizons', 'Distant Horizons'],
+  ['io.wispforest.owo', 'owo-lib'], ['dev.isxander.yacl3', 'YACL'], ['net.digitalingot.feather', 'Dawn / Feather'], ['gg.dawn', 'Dawn'], ['net.fabricmc.fabric', 'Fabric API']
+];
+function explainCrash(text) {
+  const box = $('crashWhy');
+  if (!text) { box.hidden = true; return; }
+  const lines = text.split(/\r?\n/);
+  const desc = (lines.find(l => l.startsWith('Description:')) || '').replace('Description:', '').trim();
+  const ex = lines.find(l => /^[a-zA-Z_$][\w.$]*(Exception|Error)(:|$)/.test(l.trim())) || '';
+  const counts = new Map();
+  for (const l of lines) {
+    const m = l.match(/^\s*at (?:[\w-]+\/\/)?([\w.$]+)/);
+    if (!m) continue;
+    const hit = CRASH_MODS.find(([pkg]) => m[1].startsWith(pkg));
+    if (hit) counts.set(hit[1], (counts.get(hit[1]) || 0) + 1);
+  }
+  const susp = [];
+  const si = lines.findIndex(l => /Suspected Mods?:/i.test(l));
+  if (si >= 0) for (let i = si + 1; i < lines.length && /^\s+\S/.test(lines[i]) && susp.length < 4; i++) susp.push(lines[i].trim().replace(/\s*\(.*$/, ''));
+  const mods = susp.length ? susp : [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => e[0]);
+  let tip = 'crashTipGeneric';
+  const all = (desc + ' ' + ex).toLowerCase();
+  if (all.includes('outofmemory')) tip = 'crashTipMemory';
+  else if (/mixin|injection/.test(all) || text.includes('MixinApplyError') || text.includes('InvalidInjectionException')) tip = 'crashTipMixin';
+  else if (/requires|missing mod|could not find required/.test(text.toLowerCase())) tip = 'crashTipMissing';
+  else if (/opengl|glfw|gl error|nvoglv|atio6axx|ig9icd/.test(text.toLowerCase())) tip = 'crashTipGraphics';
+  else if (mods[0] === 'ZenClient') tip = 'crashTipZen';
+  box.replaceChildren(
+    h('b', { text: desc || t('crashUnknown') }),
+    ex ? h('div', { text: ex.trim().slice(0, 240) }) : null,
+    h('div', { text: mods.length ? t('crashMods', mods.join(', ')) : t('crashNoMods') }),
+    h('div', { class: 'tip', text: t(tip) }));
+  box.hidden = false;
+}
+async function openCrash(file) {
+  crashFile = file;
+  renderCrashes();
+  try {
+    const text = await api('/api/crash?file=' + encodeURIComponent(file));
+    $('crashText').textContent = text;
+    $('crashText').scrollTop = 0;
+    explainCrash(typeof text === 'string' ? text : '');
+  } catch (e) {
+    $('crashText').textContent = t('e_network');
+  }
+}
+function setLogMode(mode) {
+  logMode = mode;
+  document.querySelectorAll('#logSeg button').forEach(b => b.classList.toggle('on', b.dataset.log === mode));
+  $('logLatest').hidden = mode !== 'latest';
+  $('logCrashes').hidden = mode !== 'crashes';
+  $('logTools').style.visibility = mode === 'latest' ? 'visible' : 'hidden';
+}
+
+// ---- settings ----
+function renderSettings() {
+  const st = S.settings || {};
+  if (changed('settings', [st, S.profiles, S.profile && S.profile.id, S.buildsFolder, S.dawn, S.version])) {
+    document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', (st.lang || '') === b.dataset.lang));
+    $('closeOnPlay').classList.toggle('on', !!st.closeOnPlay);
+    $('launchFx').classList.toggle('on', st.launchFx !== false);
+    $('sounds').classList.toggle('on', st.sounds !== false);
+    const chosen = st.profile || '';
+    const card = (id, name, info) => h('button', { class: 'pcard' + (chosen === id ? ' on' : ''), onclick: () => saveSetting({ profile: id }) },
+      h('b', { text: name }), h('span', { text: info }));
+    $('profiles').replaceChildren(
+      card('', t('autoProfile'), S.profile ? S.profile.name : '—'),
+      ...S.profiles.map(p => card(p.id, p.name, [p.minecraft, p.loader].filter(Boolean).join(' · ')))
+    );
+    const folder = (label, path, what) => h('div', { class: 'row' },
+      h('div', { class: 'label' }, h('b', { text: label }), h('span', { class: 'path mono', text: path || '—', title: path || '' })),
+      what ? h('button', { class: 'btn small', text: t('open'), onclick: () => openFolder(what) }) : null);
+    $('folders').replaceChildren(
+      folder(t('fBuilds'), S.buildsFolder, 'builds'),
+      folder(t('fGame'), S.profile ? S.profile.dir : '', S.profile ? 'game' : null),
+      folder(t('fConfig'), S.profile ? S.profile.dir + '\\config\\zenclient' : '', S.profile ? 'config' : null),
+      folder(t('fDawn'), S.dawn.exe || t('notFound'), null)
+    );
+    $('about').textContent = t('aboutText', S.version);
+  }
+}
+async function saveSetting(patch) {
+  try {
+    const r = await api('/api/settings', patch);
+    if (!r.ok) failToast(r);
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+  await poll1();
+  refreshLists(true);
+}
+async function openFolder(what) {
+  try {
+    const r = await api('/api/open', { what });
+    if (!r.ok) failToast(r);
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+}
+
+// ---- inject: load ZenClient into a game that is already running ----
+let injWanted = '';
+let injPolling = false;
+let injPrev = '';
+function injShow(kicker, title, text, rows) {
+  $('injKicker').textContent = t(kicker);
+  $('injTitle').innerHTML = t(title);
+  $('injText').textContent = t(text);
+  $('injList').replaceChildren(...rows);
+}
+// the steps of an injection: attached, loaded, hooks (with a bar), started
+function jobSteps(job) {
+  const at = job.state === 'ok' ? 4 : ({ '': 0, loading: 1, hooks: 2, starting: 3, done: 4 }[job.step] ?? 0);
+  const names = ['injS1', 'injS2', 'injS3', 'injS4'];
+  const details = ['', job.mixins ? t('injMixins', job.mixins) : '', job.total ? job.done + ' / ' + job.total : '', ''];
+  return h('div', { class: 'qi-steps' }, names.map((n, i) => {
+    let st = i < at ? 'done' : i === at ? 'current' : 'pending';
+    if (job.state === 'error' && i === at) st = 'bad';
+    const mark = h('span', { class: 'mark' });
+    if (st === 'done') mark.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#05120c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const kids = [h('div', { class: 'row' }, mark, h('span', { class: 'lab', text: t(n) }), h('span', { class: 'det', text: details[i] }))];
+    if (st === 'current' && i === 2 && job.total) kids.push(h('div', { class: 'bar' }, h('div', { style: 'width:' + Math.round(100 * job.done / job.total) + '%' })));
+    return h('div', { class: 'qi-step ' + st }, kids);
+  }));
+}
+async function injectNow(pid, file) {
+  injWanted = file;
+  try {
+    const r = await api('/api/inject', { pid, file });
+    if (!r.ok) failToast(r);
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+  injPoll();
+}
+async function reattachNow(pid) {
+  try {
+    const r = await api('/api/reattach', { pid });
+    if (!r.ok) failToast(r);
+    else toast(t('injReattachedToast'), 'ok');
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+  injPoll();
+}
+// "All 99 hooks in" / "2 not applied: A, B" under a finished injection
+function hookReport(job) {
+  if (!job || job.state !== 'ok' || String(job.message).startsWith('present')) return null;
+  const failed = job.failed ? job.failed.split(';').filter(Boolean) : [];
+  return h('div', { class: failed.length ? 'qi-err' : 'qi-note', text: failed.length ? t('injFailedHooks', failed.length, failed.join(', ')) : t('injAllHooks', job.total) });
+}
+async function detachNow(pid) {
+  try {
+    const r = await api('/api/detach', { pid });
+    if (!r.ok) failToast(r);
+    else toast(t('injDetachedToast'), 'ok');
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+  injPoll();
+}
+async function injPoll() {
+  if (TAB !== 'inject' || document.hidden || injPolling) return;
+  injPolling = true;
+  try {
+    let s;
+    try {
+      s = await api('/api/inject');
+    } catch (e) {
+      return;
+    }
+    $('injectDot').hidden = !(s.targets && s.targets.length);
+    const job = s.job || { state: 'idle' };
+    if (job.state === 'running') {
+      injPrev = 'running';
+      injShow('injInjecting', 'injRunTitle', 'injRunText', [jobSteps(job)]);
+      setTimeout(injPoll, 500);
+      return;
+    }
+    if (injPrev === 'running') {
+      injPrev = job.state;
+      if (job.state === 'ok') toast(t(String(job.message).startsWith('present') ? 'injPresent' : 'injected'), 'ok');
+      else toast(t('e_injectFailed', job.message), 'bad');
+    }
+    if (!s.agent) return injShow('injProblem', 'injNoAgentTitle', 'injNoAgentText', []);
+    if (!s.java) return injShow('injProblem', 'injNoJavaTitle', 'injNoJavaText', []);
+    if (!s.builds.length) return injShow('injProblem', 'injNoBuildsTitle', 'injNoBuildsText', []);
+    if (!s.targets.length) return injShow('injWaiting', 'injWaitTitle', 'injWaitText', []);
+    const usable = s.builds.filter(b => !b.cloud);
+    const list = usable.length ? usable : s.builds;
+    const rows = s.targets.map(g => {
+      const pick = h('select', null, list.map(b => h('option', { value: b.file, text: 'V' + b.release + (b.file === list[0].file ? '' : '  ·  ' + b.file) })));
+      if (injWanted && list.some(b => b.file === injWanted)) pick.value = injWanted;
+      const label = () => t('injectBtn', 'V' + (list.find(b => b.file === pick.value) || list[0]).release);
+      const go = h('button', { class: 'btn primary', text: label() });
+      pick.addEventListener('change', () => { injWanted = pick.value; go.textContent = label(); });
+      go.addEventListener('click', () => injectNow(g.pid, pick.value));
+      if (g.state === 'injected' || g.state === 'detached') {
+        const off = g.state === 'detached';
+        const det = h('button', { class: 'btn', text: t(off ? 'injReattach' : 'injDetach') });
+        det.addEventListener('click', () => (off ? reattachNow(g.pid) : detachNow(g.pid)));
+        return h('div', { class: 'inj-row' }, h('div', { class: 'who' }, h('b', { text: t('injGame', g.pid) }), h('span', { text: t(off ? 'injDetachedNote' : 'injDetachNote') })), det);
+      }
+      return h('div', { class: 'inj-row' }, h('div', { class: 'who' }, h('b', { text: t('injGame', g.pid) }), h('span', { text: g.name })), pick, go);
+    });
+    injShow('injReady', 'injReadyTitle', 'injReadyText', rows);
+  } finally {
+    injPolling = false;
+  }
+}
+$('injBack').addEventListener('click', () => setTab('home'));
+
+// Quick Play: Client launches through Dawn; Injection loads ZenClient into a Minecraft that is already running,
+// with three screens: waiting for Minecraft, Minecraft found, and the injection's progress
+let qTarget = null;
+let qBuild = null;
+let qJob = null;
+let qInfo = { agent: true, java: true };
+let qMode = 'play';
+let qAuto = false;
+let qShown = '';
+let qPick = '';
+let qBuilds = [];
+const qAutoTried = new Set();
+let qErr = '';
+let qQuit = false;
+const Z_MARK = '<svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5h11l-11 11h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+function qRings(centerX, centerY, sizes) {
+  return [
+    h('div', { class: 'qi-ring p', style: `left:${centerX};top:${centerY};width:${sizes[0]}px;height:${sizes[0]}px` }),
+    h('div', { class: 'qi-ring p b', style: `left:${centerX};top:${centerY};width:${sizes[0]}px;height:${sizes[0]}px` }),
+    h('div', { class: 'qi-ring d', style: `left:${centerX};top:${centerY};width:${sizes[1]}px;height:${sizes[1]}px;transform:translate(-50%,-50%)` }),
+    h('div', { class: 'qi-ring s', style: `left:${centerX};top:${centerY};width:${sizes[1]}px;height:${sizes[1]}px;transform:translate(-50%,-50%)` })
+  ];
+}
+function qHtml(tag, cls, html) {
+  const e = h(tag, { class: cls });
+  e.innerHTML = html;
+  return e;
+}
+function qBuildPick() {
+  const pick = h('select', { class: 'qi-pick' }, qBuilds.map(b => h('option', { value: b.file, text: 'V' + b.release + (b === qBuilds[0] ? '' : '  ·  ' + b.file) })));
+  pick.value = qBuild ? qBuild.file : '';
+  pick.addEventListener('change', () => { qPick = pick.value; qPoll(); });
+  return pick;
+}
+function qAutoTog() {
+  const on = !!(S && S.settings && S.settings.autoInject);
+  const b = h('button', { class: 'qi-tog' + (on ? ' on' : '') }, h('i'), t('qAutoInject'));
+  b.addEventListener('click', async () => { await saveSetting({ autoInject: !on }); await poll1(); delete seen.qinj; qRender(); });
+  return h('div', { class: 'qi-togs' }, b);
+}
+function qRenderInject() {
+  const box = $('qInj');
+  const job = qJob || { state: 'idle' };
+  const view = job.state === 'running' || job.state === 'ok' ? 'run' : qTarget ? 'ready' : 'wait';
+  if (!changed('qinj', [view, job, qTarget && qTarget.pid, qBuild && qBuild.file, qBuilds.length, qInfo, qErr, S && S.settings && S.settings.autoInject])) return;
+  if (view === 'run') {
+    const ok = job.state === 'ok';
+    box.replaceChildren(
+      h('div', { class: 'qi-run' },
+        h('div', { class: 'qi-orb' + (ok ? ' done' : '') }, qRings('50%', '50%', [300, 190]), qHtml('div', 'core', Z_MARK)),
+        h('div', { class: 'qi-side' },
+          h('div', { class: 'qi-kick' }, h('i', { class: ok ? 'ok' : '' }), t(ok ? 'injDone' : 'injInjecting')),
+          qHtml('h2', 'qi-title', t(ok ? 'injDoneTitle' : 'injRunTitle')),
+          jobSteps(job),
+          ok ? hookReport(job) : null,
+          h('div', { class: 'qi-note', text: ok ? t('qiCloses') : t('injRunText') }))));
+    if (ok && !qQuit) {
+      qQuit = true;
+      setTimeout(() => api('/api/quit', {}).catch(() => {}), 2600);
+    }
+    return;
+  }
+  const dot = (on, text) => h('span', { class: 'qi-chip' }, h('i', { class: on ? '' : 'off' }), text);
+  if (view === 'ready') {
+    const go = qHtml('button', 'qi-go', t('injectBtn', 'V' + (qBuild ? qBuild.release : '')) + ' ' + ARROW);
+    go.addEventListener('click', qStart);
+    box.replaceChildren(
+      ...qRings('50%', '46%', [620, 340]),
+      h('div', { class: 'qi-col' },
+        h('div', { class: 'qi-kick' }, h('i', { class: 'ok' }), t('injReady')),
+        qHtml('h2', 'qi-title', t('injReadyTitle')),
+        h('p', { class: 'qi-text', text: t('injReadyText') }),
+        h('div', { class: 'qi-game' },
+          qHtml('div', 'gi', '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/></svg>'),
+          h('div', { class: 'gt' }, h('b', { text: 'Minecraft 1.21.11 · Fabric' }), h('span', { text: t('qiProc', qTarget.pid) })),
+          h('div', { class: 'qi-ver', text: 'V' + (qBuild ? qBuild.release : '') })),
+        go,
+        qBuilds.length > 1 ? qBuildPick() : null,
+        qErr || job.state === 'error' ? h('div', { class: 'qi-err', text: qErr || t('e_injectFailed', job.message) }) : h('div', { class: 'qi-note', text: t('qiReadyNote') }),
+        qAutoTog()));
+    return;
+  }
+  const problem = !qInfo.agent ? 'injNoAgentText' : !qInfo.java ? 'injNoJavaText' : !qBuild ? 'injNoBuildsText' : '';
+  box.replaceChildren(
+    ...qRings('50%', '46%', [620, 340]),
+    h('div', { class: 'qi-col', style: 'padding-top:40px' },
+      h('div', { class: 'qi-kick' }, h('i'), t(problem ? 'injProblem' : 'injWaiting')),
+      qHtml('h2', 'qi-title', t(problem ? problem.replace('Text', 'Title') : 'injWaitTitle').replace(/<br>/g, ' ')),
+      h('p', { class: 'qi-text', text: problem ? t(problem) : t('injWaitText') }),
+      h('div', { class: 'qi-chips' }, dot(qInfo.agent, t('qiChipAgent')), dot(qInfo.java, t('qiChipJava')), dot(!!qBuild, qBuild ? t('qiChipBuild', 'V' + qBuild.release) : t('qiChipBuild', '-'))),
+      problem ? null : qAutoTog()));
+}
+function qlSteps() {
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#05120c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  return h('div', { class: 'qi-steps' }, QL.steps.map(st => {
+    const cls = st.state === 'current' ? 'current' : st.state === 'bad' ? 'bad' : st.state === 'warn' ? 'done warn' : 'done';
+    const mark = h('span', { class: 'mark' });
+    if (cls.startsWith('done')) mark.innerHTML = CHECK;
+    return h('div', { class: 'qi-step ' + cls }, h('div', { class: 'row' }, mark, h('span', { class: 'lab', text: st.label }), h('span', { class: 'det', text: st.note })));
+  }));
+}
+function qRenderPlay() {
+  const box = $('qInj');
+  const inst = S && S.installed ? S.installed.release : 0;
+  const prof = S && S.profile;
+  const hint = $('qHint').textContent;
+  if (!changed('qplay', [QL.on, QL.done, QL.v, LX.done, LX.total, PLAN, inst, prof && prof.name, S && S.warnings, S && S.game, S && S.settings, hint])) return;
+  if (QL.on) {
+    const cancel = h('button', { class: 'qi-link', text: t('qlCancel') });
+    cancel.addEventListener('click', () => lxClose());
+    const pct = Math.round(Math.min(1, LX.done / LX.total) * 100);
+    box.replaceChildren(
+      h('div', { class: 'qi-run' },
+        h('div', { class: 'qi-orb' + (QL.done ? ' done' : '') }, qRings('50%', '50%', [300, 190]), qHtml('div', 'core', Z_MARK)),
+        h('div', { class: 'qi-side' },
+          h('div', { class: 'qi-kick' }, h('i', { class: QL.done ? 'ok' : '' }), t(QL.done ? 'injDone' : 'qlLaunching')),
+          qHtml('h2', 'qi-title', t(QL.done ? 'injDoneTitle' : 'qlRunTitle')),
+          qlSteps(),
+          h('div', { class: 'qi-prog' }, h('div', { style: 'width:' + (QL.done ? 100 : pct) + '%' })),
+          h('div', { class: 'qi-note', text: QL.done ? t('qiCloses') : $('lxHint').textContent }),
+          QL.done ? null : cancel)));
+    return;
+  }
+  const ready = PLAN && !PLAN.disabled;
+  const go = qHtml('button', 'qi-go', t('qlLaunchBtn') + ' ' + ARROW);
+  go.disabled = !ready;
+  go.addEventListener('click', onPlay);
+  const tog = (label, on, fn) => {
+    const b = h('button', { class: 'qi-tog' + (on ? ' on' : '') }, h('i'), label);
+    b.addEventListener('click', fn);
+    return b;
+  };
+  box.replaceChildren(
+    ...qRings('50%', '46%', [620, 340]),
+    h('div', { class: 'qi-col' },
+      h('div', { class: 'qi-kick' }, h('i', { class: 'ok' }), t(S && S.game && S.game.running ? 'qRunning' : 'qReady')),
+      qHtml('h2', 'qi-title', t('qlReadyTitle')),
+      h('p', { class: 'qi-text', text: PLAN && PLAN.label ? PLAN.label : t('qlReadyText') }),
+      h('div', { class: 'qi-game' },
+        qHtml('div', 'gi', Z_MARK),
+        h('div', { class: 'gt' }, h('b', { text: inst ? 'ZenClient V' + inst : t('qlNotInstalled') }), h('span', { text: [prof && prof.name ? t('qlProfile', prof.name) : '', 'Minecraft 1.21.11 · Fabric'].filter(Boolean).join(' · ') })),
+        h('div', { class: 'qi-ver', text: PLAN && PLAN.release ? 'V' + PLAN.release : inst ? 'V' + inst : '—' })),
+      go,
+      hint ? h('div', { class: 'qi-note', text: hint }) : null,
+      h('div', { class: 'qi-togs' },
+        tog(t('qTogClose'), !!(S && S.settings && S.settings.closeOnPlay), async () => { await saveSetting({ closeOnPlay: !(S && S.settings && S.settings.closeOnPlay) }); poll1(); }),
+        tog(t('qTogFx'), fxOn(), async () => { await saveSetting({ launchFx: !fxOn() }); poll1(); }))));
+}
+function qRender() {
+  if (!QUICK) return;
+  const inject = qMode === 'inject';
+  $('qModePlay').classList.toggle('on', !inject);
+  $('qModeInject').classList.toggle('on', inject);
+  document.querySelector('#quick .q-card').hidden = true;
+  $('qInj').hidden = false;
+  $('qPlay').textContent = t('qLaunchBtn');
+  $('qDesc').textContent = t('qDescPlay');
+  const running = !!(S && S.game && S.game.running);
+  $('qDot').classList.toggle('off', false);
+  $('qStatus').textContent = t(running ? 'qRunning' : 'qReady');
+  const inst = S && S.installed ? S.installed.release : 0;
+  $('qBuild').textContent = inst ? t('qBuild', 'V' + inst) : '';
+  $('qTogClose').classList.toggle('on', !!(S && S.settings && S.settings.closeOnPlay));
+  $('qTogFx').classList.toggle('on', fxOn());
+  if (qShown !== qMode) { qShown = qMode; delete seen.qinj; delete seen.qplay; }
+  if (inject) qRenderInject();
+  else qRenderPlay();
+}
+async function qPoll() {
+  if (!QUICK) return;
+  try {
+    const s = await api('/api/inject');
+    const usable = s.builds.filter(b => !b.cloud);
+    qBuilds = usable;
+    qBuild = usable.find(b => b.file === qPick) || (usable.length ? usable[0] : null);
+    qInfo = { agent: s.agent, java: s.java };
+    qJob = s.job;
+    // a game that already has ZenClient (or was detached) is not offered again
+    const fresh = s.targets.filter(x => !x.state);
+    qTarget = s.agent && s.java && qBuild && fresh.length ? fresh[0] : null;
+    // Auto-inject: once per game, as soon as one shows up
+    if (qTarget && S && S.settings && S.settings.autoInject && !qAutoTried.has(qTarget.pid) && (!qJob || qJob.state !== 'running')) {
+      qAutoTried.add(qTarget.pid);
+      qMode = 'inject';
+      setTimeout(qStart, 300);
+    }
+  } catch (e) {
+    qTarget = null;
+  }
+  // a game already open is most likely why the window was opened: start on Injection
+  if (qTarget && !qAuto) {
+    qAuto = true;
+    qMode = 'inject';
+  }
+  qRender();
+}
+function qLoop() {
+  if (!QUICK) return;
+  qPoll().finally(() => setTimeout(qLoop, qJob && qJob.state === 'running' ? 400 : 2000));
+}
+async function qStart() {
+  if (!qTarget || !qBuild) return;
+  qErr = '';
+  try {
+    const r = await api('/api/inject', { pid: qTarget.pid, file: qBuild.file });
+    if (!r.ok) qErr = t('e_' + r.error, r.detail || '');
+  } catch (e) {
+    qErr = t('e_network');
+  }
+  qPoll();
+}
+$('qModePlay').addEventListener('click', () => { qMode = 'play'; qRender(); });
+$('qModeInject').addEventListener('click', () => { qMode = 'inject'; qRender(); });
+$('qTogClose').addEventListener('click', async () => { await saveSetting({ closeOnPlay: !(S && S.settings && S.settings.closeOnPlay) }); qRender(); });
+$('qTogFx').addEventListener('click', async () => { await saveSetting({ launchFx: !fxOn() }); qRender(); });
+qLoop();
+setInterval(injPoll, 2500);
+
+// ---- tabs and wiring ----
+function setTab(tab) {
+  TAB = tab;
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('main .tab').forEach(s => { s.hidden = s.id !== 'tab-' + tab; });
+  if (tab === 'logs') loadLogs();
+  if (tab === 'versions' || tab === 'mods') refreshLists(true);
+  if (tab === 'browse' && !mr.loaded) {
+    mr.loaded = true;
+    mrLoad(true);
+  }
+  if (tab === 'backups') loadBackups();
+  if (tab === 'inject') { injShow('injWaiting', 'injWaitTitle', 'injWaitText', []); injPoll(); }
+  // made once and kept: it reconnects by itself when the game starts or restarts
+  if (tab === 'companion' && !$('companionFrame').firstChild) {
+    $('companionFrame').append(h('iframe', { src: '/companion/#' + encodeURIComponent(TOKEN), title: 'ZenClient Companion' }));
+  }
+  try { sessionStorage.setItem('tab', tab); } catch (e) {}
+}
+document.querySelectorAll('.nav').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openFolder(b.dataset.open)));
+document.querySelectorAll('#logSeg button').forEach(b => b.addEventListener('click', () => setLogMode(b.dataset.log)));
+document.querySelectorAll('#langSeg button').forEach(b => b.addEventListener('click', () => saveSetting({ lang: b.dataset.lang })));
+$('closeOnPlay').addEventListener('click', () => saveSetting({ closeOnPlay: !(S && S.settings && S.settings.closeOnPlay) }));
+$('launchFx').addEventListener('click', () => saveSetting({ launchFx: !fxOn() }));
+$('sounds').addEventListener('click', () => saveSetting({ sounds: !soundsOn() }));
+$('lxClose').addEventListener('click', lxClose);
+$('qPlay').addEventListener('click', onPlay);
+$('qFull').addEventListener('click', () => api('/api/window', {}).catch(() => {}));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && LX.on) lxClose(); });
+$('play').addEventListener('click', onPlay);
+$('companionBtn').addEventListener('click', () => setTab('companion'));
+$('companionPop').addEventListener('click', async () => {
+  try {
+    const r = await api('/api/companion', {});
+    if (!r.ok) failToast(r);
+  } catch (e) {
+    toast(t('e_network'), 'bad');
+  }
+});
+let mrTimer = 0;
+$('mrSearch').addEventListener('input', () => {
+  clearTimeout(mrTimer);
+  mrTimer = setTimeout(() => {
+    mr.q = $('mrSearch').value.trim();
+    mrLoad(true);
+  }, 350);
+});
+document.querySelectorAll('#mrSort button').forEach(b => b.addEventListener('click', () => {
+  mr.sort = b.dataset.sort;
+  document.querySelectorAll('#mrSort button').forEach(x => x.classList.toggle('on', x === b));
+  mrLoad(true);
+}));
+$('mrMore').addEventListener('click', () => mrLoad(false));
+document.querySelectorAll('#mrType button').forEach(b => b.addEventListener('click', () => {
+  mr.type = b.dataset.type;
+  document.querySelectorAll('#mrType button').forEach(x => x.classList.toggle('on', x === b));
+  mrLoad(true);
+}));
+$('mrFolder').addEventListener('click', () => openFolder(mr.type === 'shader' ? 'shaderpacks' : 'resourcepacks'));
+$('backupNow').addEventListener('click', backupNow);
+$('autoBackup').addEventListener('click', async () => {
+  await saveSetting({ autoBackup: !(bk && bk.auto) });
+  loadBackups();
+});
+$('checkUpdates').addEventListener('click', () => mrStatusLoad(true));
+$('updateAll').addEventListener('click', updateAll);
+$('buildSearch').addEventListener('input', renderVersions);
+$('modSearch').addEventListener('input', renderMods);
+$('moreBuilds').addEventListener('click', () => { showOld = true; renderVersions(); });
+$('logFilter').addEventListener('input', renderLog);
+for (const [id, key] of [['chipZen', 'zen'], ['chipErr', 'err'], ['chipFollow', 'follow']]) {
+  $(id).addEventListener('click', () => {
+    chips[key] = !chips[key];
+    $(id).classList.toggle('on', chips[key]);
+    renderLog();
+  });
+}
+$('copyLog').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('logText').textContent);
+    toast(t('copied'), 'ok');
+  } catch (e) {}
+});
+setInterval(() => { if (TAB === 'logs' && chips.follow && !document.hidden) loadLogs(); }, 3000);
+
+if (!TOKEN) {
+  offline(t('noKeyTitle'), t('noKeyText'));
+} else {
+  applyLang();
+  if (QUICK) {
+    document.body.classList.add('quick');
+    document.title = 'ZenClient Quick Play';
+    $('quick').hidden = false;
+  } else {
+    let start = 'home';
+    try { start = sessionStorage.getItem('tab') || 'home'; } catch (e) {}
+    setTab(start);
+  }
+  poll();
+}
+</script>
+</body>
+</html>

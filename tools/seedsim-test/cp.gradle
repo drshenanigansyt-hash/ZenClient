@@ -1,0 +1,9 @@
+allprojects {
+    afterEvaluate { p ->
+        p.tasks.register('zenPrintCp') {
+            doLast {
+                new File(System.getenv('ZEN_CP_OUT')).text = p.sourceSets.main.runtimeClasspath.asPath
+            }
+        }
+    }
+}

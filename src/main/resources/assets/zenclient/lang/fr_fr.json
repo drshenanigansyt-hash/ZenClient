@@ -1,0 +1,17 @@
+{
+	"key.zenclient.gui": "Ouvrir le menu ZenClient",
+	"key.zenclient.reload": "Recharger ESP et thèmes (sans se reconnecter)",
+	"key.zenclient.waypoint": "Ajouter un point de repère ici",
+	"key.category.zenclient.main": "ZenClient",
+	"key.zenclient.map": "Ouvrir la carte explorée",
+	"key.zenclient.ask": "Demander à Koan (assistant ZenClient)",
+	"key.zenclient.catch": "Pearl catch (vers le haut)",
+	"key.zenclient.catch_diagonal": "Pearl catch en diagonale",
+	"key.zenclient.lunge": "Lunge instantané",
+	"key.zenclient.cart": "Combo wagonnet",
+	"key.zenclient.anchor_macro": "Macro d'ancre",
+	"key.zenclient.pearl_key": "Touche perle",
+	"key.zenclient.pearl_aim": "Visée de perle",
+	"key.zenclient.chest_steal": "Vider le coffre (tout prendre)",
+	"key.zenclient.chest_dump": "Remplir le coffre (tout mettre)"
+}

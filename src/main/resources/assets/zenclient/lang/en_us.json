@@ -1,0 +1,17 @@
+{
+	"key.zenclient.gui": "Open ZenClient menu",
+	"key.zenclient.reload": "Reload ESP and themes (no relog)",
+	"key.zenclient.waypoint": "Add a waypoint here",
+	"key.category.zenclient.main": "ZenClient",
+	"key.zenclient.map": "Open the explored map",
+	"key.zenclient.ask": "Ask Koan (ZenClient assistant)",
+	"key.zenclient.catch": "Pearl catch (straight up)",
+	"key.zenclient.catch_diagonal": "Diagonal pearl catch",
+	"key.zenclient.lunge": "Instant lunge",
+	"key.zenclient.cart": "Cart combo",
+	"key.zenclient.anchor_macro": "Anchor macro",
+	"key.zenclient.pearl_key": "Pearl key",
+	"key.zenclient.pearl_aim": "Pearl aim",
+	"key.zenclient.chest_steal": "Chest steal (take everything)",
+	"key.zenclient.chest_dump": "Chest dump (put everything in)"
+}

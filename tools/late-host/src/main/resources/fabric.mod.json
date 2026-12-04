@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "id": "latehost", "version": "1.0.0", "name": "Late host", "environment": "client", "depends": { "fabric-api": "*" } }

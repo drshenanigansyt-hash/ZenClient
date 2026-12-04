@@ -1,0 +1,559 @@
+# V156
+- Fixed: the game crashed when opening the pause menu (Escape) since V153. Combat Tag's Disconnect confirmation now hooks the pause menu through a Fabric screen event instead of the faulty mixin.
+
+# V156
+- Stasis Chamber (Utility): remembers your pearl stasis chambers per server, marks them in the world (cyan box), and releases the nearest one with "Release nearest" when you walk up to it. "Add here" saves the trapdoor you aim at. It only triggers a chamber you are standing next to (pulling one from afar needs redstone or a second account).
+- Bedrock Breaker (Utility): breaks the bedrock you aim at with the piston method - place a piston against it, power it with a redstone block, mine the spot - needing a piston, a redstone block and a netherite/diamond pickaxe in the hotbar. Survival only, server-visible. Honest: bedrock breaking is a version- and server-dependent exploit; on a patched server it does nothing. Off after a relaunch.
+- Dupe (Utility): rapid shift-clicks the container slot your mouse is over, to exploit a server whose item handling desyncs. Honest: there is no universal client dupe - almost all are patched server bugs, so this only does something where that bug exists. With Safeguards on it runs only on the server named in its "Server" field. Off after a relaunch.
+
+# V155
+- Explored Map now plots Chunk Memory finds: every chest/shulker (purple), barrel/ender chest, spawner (violet), ore and base marker it remembered shows as a coloured dot on the M map, one per chunk (the best find in it), in the current dimension. Fly a highway with Chunk Memory on, open the map, and the bases you passed are dotted along it.
+
+# V154
+- Chunk Memory (Render): remembers every chest, shulker, spawner, ore and base marker from every chunk the server streams to you, saved per server, and keeps marking them after the chunk unloads. Fly a 2b2t / 6b6t highway with it on and it builds a lasting map of the bases and stashes you passed. The honest take on "ask for more packets": the server never sends more than it does, but nothing it sends has to be thrown away when a chunk leaves render distance. Where Reveal Probe keeps only what the server *reveals* from fake stone, this keeps everything notable it ever sent. Settings for range, unloaded-only, storage-only and a per-server Forget.
+- Reveal Ping (Render): actively prods the server to reveal anti-xray-hidden blocks. Many Paper anti-xray engines send plain stone until the client interacts near a spot; this sends a dig-start then an immediate abort (nothing is broken), rate-limited to stay inside the server's packet budget, and Reveal Probe / Chunk Memory mark whatever shows up. Honest limits: it is server-visible and rapid dig/abort is exactly what anti-cheats watch for, so keep the rate low; it is survival-only and reveals nothing on a server with no anti-xray (classic 2b2t). Default off after a relaunch.
+
+# V153
+- Old Chunks (Render): marks chunks generated before 1.17/1.18 on worlds that were upgraded over the years (old areas hold old bases). Reads the old bedrock floor at Y 0, an empty underground, or, when the upgrade rebuilt the underground, the seam: pure stone right above Y 5 where a new chunk always mixes in deepslate. Also no copper / geodes / dripstone / tuff. Chunks from 1.17 are drawn yellow. A fresh world shows (almost) nothing.
+- Map Wall Finder (Render): groups of item frames holding maps or items (map-art walls, displays), boxed and labelled.
+- Trail Finder (Render): ice roads, nether highways, torch lines, paths and rails outside villages / mineshafts, bridges; drawn as lines with an arrow where they leave loaded chunks, labelled "Ice road, 140 m, heading N".
+- Portal Math (HUD): labels on nether portals with the matching coordinates in the other dimension, and your own position converted.
+- Danger HUD (HUD): how hard the worst crystal or charged anchor near you would hit you right now, against your health and totems; red when it would pop or kill you.
+- Combat Tag (Combat): a timer after you hit or get hit by a player; while it runs, Disconnect on the pause menu asks first.
+- Kill Effects (Style): lightning (harmless, only you see it), particles or a chime on your kills.
+- Chest Steal (Utility): Steal / Dump buttons on chests, barrels, shulkers and hoppers, plus Controls keys. With Safeguards on it leaves server menus (renamed containers) alone.
+- Chat Waypoints (Utility): coordinates posted in chat get a clickable [Add waypoint] line; /zen waypoint at <x> <y> <z> [name].
+- Mending Reminder (Utility): warns when worn gear or what you hold is nearly broken, and says whether it has Mending.
+- NameProtect is now a streamer mode: "Hide coordinates" (F3, Info HUD, chat) and "Hide server address".
+- /zen selftest: checks modules, settings, translations, targeting and kit configs without doing anything in game, and prints PASS / FAIL.
+# V152
+- Anti Bot (Combat): one filter every combat module respects. Skips players missing from the tab list by default; optional "Invalid name", "No ping" and "Teams" (same name colour or same dyed armour as you). "Check" lists who near you is filtered and why; /zen why says it too. Off until you switch it on.
+- Anchor Macro, Pearl Key and Pearl Aim (Combat), each on its own Controls key and /zen anchor, /zen pearl, /zen pearlaim. Anchor Macro: place, charge and blow an anchor on the block you aim at (refuses in the Nether, and within 2.5 blocks of you with Safeguards). Pearl Key: throws a pearl from the hotbar and switches back. Pearl Aim: really turns your head to the pitch that lands your pearl at the enemy's feet (or a block in front with "Land beside"), then throws.
+- Dive Bomb (Combat): while gliding, turns you towards an enemy below / ahead, fires rockets when far, and hits with your mace in reach.
+- Auto Clicker (Combat): a fixed click rate while you hold attack; "Charged hits" waits for a full swing. No randomness.
+- Target HUD (HUD): who you're fighting: head, name, health and absorption bar, distance, gear, totems popped. Item Counter (HUD): totems, crystals, pearls, gapples, Healing splashes, obsidian, XP bottles. Both draggable with /zen hud. Info HUD: new "Speed" (blocks per second).
+- Fast Place (Utility): shorter right-click delay with blocks. Eagle (Movement): sneaks for you at block edges while you bridge backwards. GG Anywhere (Utility): says gg when a game ends on any server (triggers you choose, 30 s cooldown).
+- Sword Block: new swings Spin, Chop, Push, Smooth and a look-only "Swing speed". View Model: Rotate X / Y / Z and "Main hand only".
+# V151
+- Activity Finder (Render): flags underground spots where light or redstone changes right now: a torch placed or broken, a lit base opened, a clock or a door switching. It keeps the block light the server sent for every chunk below "Max height" (Y 0) and compares each light update with it; redstone components switching come from the block updates. Skips lava, redstone ore lit by mobs, amethyst, chunks you went through, changes near you and the first seconds of a chunk. Marks, labels, alerts and a bell. Reads only what the server already sends you. On in the Base Hunt config.
+- Sus Chunks, new "Farms" rules: kelp cut flat under the surface (10+ kelp columns ending at the same height, at least half the chunk's kelp), 30+ vines in a row not hanging from a tree or along a trunk (vines only grow down near players), bamboo stacked taller than 16 (growth and bone meal stop at 16). Learned per server like the others.
+- Auto Cart (Combat): rail under the enemy, TNT minecart on it, a Flame arrow into it; from a Controls key ("Cart combo") or /zen cart. Your head really turns to shoot. Refuses within 3 blocks of you with Safeguards on.
+- Totem Hit (Combat, Sword / SMP kits): right after an enemy's totem pops, lands a fully charged hit with your best sword or axe the moment their hurt immunity ends.
+- Stun Web (Combat, UHC kit): a cobweb under the enemy right after your axe disables their shield (or after a mace smash).
+- Pot Refill (Combat, SMP kit): between fights, moves splash potions into empty hotbar slots, Healing first, then Strength / Speed / Fire Resistance.
+- Hover Totem (Combat, Crystal / Mace / SMP kits): in your inventory, hovering a totem puts it in your offhand (and a hotbar slot if you set one).
+- NameProtect (Render): hides your name (and names you list) everywhere on your screen: chat, tab list, scoreboard, nametags. Only your screen.
+- Jump Circles, Target Glow (wave / ring / pulse around who you fight) and Sword Block (the 1.8 block pose when you hold right-click with a sword, plus Slide / Stab swings), in Style.
+- New menu style "Liquid Glass" (Theme > Interface style): a see-through frosted panel over the blurred world, with a bright rim, light in the top of the glass and slow caustics.
+- Kits refreshed (kit version 10) with the new techs.
+# V150
+- New "Base Hunt" config (configs list, /zen config load Base Hunt, or the menu's Base hunt preset, which now loads it in full). Only the finders that point at bases: Base Finder (min score 30, alerts + labels), Sus Chunks (alerts, no labels), Stash Finder (6+ containers, no snapshots), Raid Check, Spawner Finder, Portal ESP, Player ESP (names + health, no gear icons, smaller labels), Logout Spots, Player Tracker. Storage ESP only within 48 blocks; boxes drawn as corners; tracers only to stashes, players and logout spots; waypoints without beams. Small HUD: coordinates and ping on top, an 80 px radar top left, at most 3 pop-ups bottom right, Elytra HUD, Explored Map (M). Switches off the screen-fillers: Entity / Item ESPs, Block Search, X-Ray, Sound Detector, Structure Detector, Leak Finder, New Chunks, Breadcrumbs, Chunk Borders, combat HUDs, Module List, Keystrokes and the like. Combat modules are left as they are.
+
+# V149
+- Insane Crystals (Combat): manual crystal PvP at full speed, all on your crosshair (no head turns). Optimizer: a crystal you hit vanishes on your screen at once, so the next goes on the same block right away. Place delay 0: a crystal every tick while you hold right-click (vanilla waits 4). Auto break: hits a crystal under your crosshair the tick it appears. Auto place: puts a crystal on the obsidian / bedrock you look at while you hold crystals. Auto break skips crystals that would hurt you more than Max self damage or leave you under Min health (Safeguards). Only in a fight by default.
+
+# V148
+- Bots and shared-team servers: a scoreboard team that allows friendly fire no longer counts as "your team". Practice and bot servers put everyone in one team just for name colours, which made every combat module skip the bots. New /zen why: for each player within 16 blocks, says whether the combat modules may target it, and if not, why.
+- Real named techs, at least 5 in every kit config (kits refresh to kit version 9 unless you saved over them):
+  - Instant Lunge (Spear Mace): swaps to your Lunge spear, stabs and swaps back in the same tick, so you get the dash with your mace already in hand. Auto (enemy 4 to 9 blocks ahead, within ~15 degrees, on the ground), a Controls key "Instant lunge" and /zen lunge. Needs food, like vanilla's lunge. In Kit Spear Mace it does the dash instead of Auto Mace.
+  - Lava Drain (UHC, replaces Auto Lava in the kit): pours lava on the enemy's feet and picks it back up 2 ticks later: they catch fire, no lava stays and your bucket is full again.
+  - Web Clutch (UHC): on a big fall, places a cobweb on the ground under you just before landing (cancels the fall damage). Leaves it to MLG Water when that is on and you carry water.
+  - Double Pop (Crystal): the instant an enemy's totem pops, the Hit Crystal combo goes off on them, before their next totem is in hand. Works with Hit Crystal off.
+  - Safe Anchor (Crystal): puts a glowstone block on your side of a charged anchor so its blast cannot reach you; Anchor Aura waits for it before detonating.
+  - Double Hand (Crystal, SMP): low with an enemy near, holds a totem in your main hand too, so two blasts in a row do not kill you; back to your weapon once safe.
+# V147
+- UHC techniques, in Kit UHC:
+  - Bow Aim: while you draw your bow, eases your aim onto the enemy closest to your crosshair, with the arrow's real drop (drag and gravity, simulated tick by tick) and their movement worked in, then lets go at full draw when on target (Auto release). Only while you draw, only within Max angle of where you look.
+  - Auto Crossbow: a loaded crossbow fires the moment an enemy sits on your crosshair 4 to 25 blocks away, then back to your weapon; reloads it when nobody is within 10 blocks.
+  - Auto Shield: raises your offhand shield when an arrow's path goes through you, lowers it once nothing is coming. Not while you draw a bow or eat.
+  - Auto Lava: pours your lava bucket on the closest enemy's feet and scoops it back up a second later (head turns for both). Never within 2 blocks of you, not on Fire Resistance.
+  - Web Breaker: stuck in a cobweb, swaps to shears or your sword, cuts it, and goes back to your weapon.
+
+# V146
+- Sword and SMP techniques, in those kit configs:
+  - Jump Reset: jumps the instant you get hit (with an enemy close), which cancels most of the knockback so you stay in range to hit back. Chance setting.
+  - S-Tap: holds the back key for a few ticks right after your hit: you stop, keep your spacing while your swing recharges, and their counter-hit falls short.
+  - Auto Strafe: while you walk at an enemy in front of you, holds left or right and switches sides every ~12 ticks, so their aim has to chase you; your own strafe keys always win.
+  - Pearl Escape (SMP): out of totems and nearly dead with an enemy on you, throws a pearl away from them (head turns for the throw, back a tick later).
+- The movement ones press your own movement keys and let go to whatever your fingers are doing.
+
+# V145
+- Pearl Catch and Diagonal Pearl Catch (Mace, Spear Mace): throw an ender pearl, then blast yourself after it with a wind charge so you fly into your own pearl (a pearl can hit its thrower once it has left their hitbox): it teleports you while you keep the wind charge's speed.
+  - Pearl Catch: pearl straight up, wind charge at your feet: huge height for a mace smash.
+  - Diagonal Pearl Catch: pearl forward at an angle (setting Angle) where you look, wind charge just behind you: you launch along the pearl's path, closing a gap fast.
+  - Run them from their keys in Controls ("Pearl catch", "Diagonal pearl catch", unbound at first) or /zen catch [diagonal]. Auto (on in the Mace kits) does them by itself: the straight one when an enemy is in melee range, the diagonal one when an enemy is 8 to 20 blocks ahead of you. Your head really turns for the two throws and goes back after.
+
+# V144
+- More techniques, in the kit configs:
+  - Breach Swap (Mace, Spear Mace): your sword hit goes out with your Breach mace swapped in the same tick. In 1.21.11 the server refreshes your attack damage only on its next tick, so the hit deals sword damage with the mace's Breach (and fall bonus) on top; next tick you are back on the sword. Sword hits only: axe (shield) and mace hits are left alone.
+  - Wind Landing (Mace, Spear Mace): a wind charge at the ground just before you land a big fall; the burst cancels the fall damage. Stays out of the way when there is someone to slam below.
+  - Wind Escape (Mace, Spear Mace): low with an enemy on you, a jump and a wind charge at your feet launch you out of reach.
+  - Spear Poke (Spear Mace): enemies on your line just past sword reach but inside spear reach get a spear jab (its Lunge too), then back to your weapon.
+  - Hole Filler (Crystal): fills the safe holes next to the enemy with obsidian before they can hide in them.
+  - Auto City (Crystal): an enemy in a hole or surround gets one obsidian wall mined out with your pickaxe and a crystal put into the gap against their legs; gaps that would hurt you more than Max self damage are skipped.
+
+# V143
+- PvP techniques as modules, added to the kit configs:
+  - Hit Crystal (Crystal): right after your hit on a player, a crystal goes down by their feet and pops (obsidian first if needed), then back to your weapon. It only follows your own hits and skips spots that would hurt you more than Max self damage. Kit Crystal now uses it in place of Crystal Aura (switch Crystal Aura on yourself for fully automatic crystals).
+  - Surround (Crystal): obsidian on the four sides of your feet when you stop to fight with an enemy around, put back after it is blown up.
+  - Sprint Reset (Sword, SMP, UHC, Mace, Spear Mace): the W-tap: sprints again right after each hit so every hit keeps the sprint knockback.
+  - Crit Jump (Sword, SMP, UHC): jumps when an enemy is in reach and your swing is almost charged, so the hit lands on the way down as a critical. Trigger Bot's new "Crits only" waits for that fall (on in those kits).
+  - Auto Rod (UHC): casts your rod at the enemy you look at when they are 3.5 to 8 blocks away, reels in, and goes back to your sword.
+
+# V142
+- Every kit config now fights mobs too: Aim Assist, Trigger Bot, Crystal Aura, Anchor Aura, Auto Mace and Auto Web have Mobs on in all six kits.
+- "Mobs" now means hostile mobs only (zombies, skeletons, creepers, spiders, slimes, endermen, piglins, the Practice dummy...): animals, villagers, iron golems and tamed pets are never targeted, in every combat module. Before, it meant any mob, so turning it on could hit a villager or your own wolf.
+- Auto Web has a Mobs setting; Auto XP and Auto Pot treat a hostile mob nearby as a threat (no XP throwing or drinking with a zombie on you).
+- Shield Breaker stays players only: mobs never raise shields.
+- Kit files you have not saved over update by themselves.
+
+# V141
+- Kit Giver (Training): gives you a full kit laid out like the real thing (weapon first, totem in the offhand, armour worn, the rest in the hotbar and inventory): Sword, Crystal, Mace, Spear Mace, SMP or UHC. Pick the kit and press Give kit, or type /zen kit SMP. Works in singleplayer (cheats on or off) and on servers where you are op. Clears your inventory first and loads the matching Kit config (both settings).
+  - Sword: diamond armour Prot III, Sharpness III diamond sword.
+  - Crystal: netherite (Blast Prot leggings), Sharpness V sword, crystals, obsidian, anchors, glowstone, 64 gapples, pearls, XP, 8 totems, pickaxe.
+  - Mace: netherite, sword, Density V + Wind Burst mace, Breach IV mace, axe, shield, wind charges, gapples, pearls, totems. Spear Mace: a Lunge III netherite spear in place of the Breach mace.
+  - SMP: netherite, sword, axe, shield, 32 gapples, pearls, Healing II, Strength II, Speed II and Fire Resistance splashes, XP, totems.
+  - UHC: diamond armour Prot II, sword, axe, Power III bow, crossbow, arrows, 12 gapples, webs, water and lava buckets, blocks, shield, pickaxe, food.
+
+# V140
+- The kit modules, tuned for real fights:
+  - Shield Breaker hits at once (in 1.21.11 any axe hit disables a shield, charged or not; it used to wait a second for a full swing and the shield was back up), only when the shield faces you (from behind your sword already goes through), and swaps back to your weapon in the same tick.
+  - MLG Water measures the exact height under you and places as soon as the ground is in bucket reach (about 2.9 blocks below your feet), so fast falls no longer skip the window; it picks the water up after you have landed in it, not on a timer, and brings a water bucket into the hotbar as the fall starts.
+  - Auto Pot throws from the ground (from mid-jump the splash lands far below you), never while you eat, throws two Healing splashes when you are about to die (setting Double below), and drinks buff potions when nobody is close (Drink buffs).
+  - Auto Web webs where the enemy will be next tick, only when they rush you or stand in reach, and never someone already in a web.
+  - Auto XP waits for a calm moment (nobody close, not being hit), throws up to 5 bottles a tick, and leaves the hands to healing when you are low.
+  - All of them pull their item from the inventory into the hotbar when it runs out, and take turns: one acts per tick, water first, then healing, so they never fight over your hand or cut a gapple short.
+- Kit configs updated for these settings (kit files you have not saved over refresh by themselves).
+
+# V139
+- Auto Kit (Utility): sees which PvP kit is in your inventory and loads its config by itself. A mace means Mace (Spear Mace with a spear), crystals or anchors mean Crystal, webs/water/bows without totems mean UHC, potions or totems with a shield or axe mean SMP, and a lone sword with armour means Sword. It waits for the same kit twice, a second apart, and a lobby or empty inventory keeps the current config. Says in chat what it loaded (setting Announce).
+
+# V138
+- Kit configs, ready in Configs (or /zen config load "Kit SMP"): Kit Sword, Kit Crystal, Kit Mace, Kit Spear Mace, Kit SMP and Kit UHC. Each switches on only the modules that fit the items that kit really has, tuned for it, and switches every other combat module off:
+  - Sword: Aim Assist (light) and Trigger Bot on full charge. No totems, no extras.
+  - Crystal: Auto Totem, Crystal Aura, Anchor Aura, Auto Armor (Blast), Auto Eat, Hole ESP, Pearl Tracker, Auto XP.
+  - Mace / Spear Mace: Auto Mace (spear lunge on in Spear Mace), Auto Totem, Auto Eat, Shield Breaker, Trajectories, Pearl Tracker, light Aim Assist.
+  - SMP: Auto Totem, Auto Armor (Protection), Auto Eat, Auto Pot, Shield Breaker, Auto XP, Aim Assist, Trigger Bot, Pearl Tracker, Trajectories.
+  - UHC: Auto Eat (gapples earlier: no natural regen), MLG Water, Auto Web, Shield Breaker, Auto Armor, Aim Assist, Trigger Bot, Trajectories (bow).
+  - All of them: Combat HUD and Combat Cooldowns.
+- New combat modules for those kits:
+  - Auto Pot (SMP): throws a Healing splash when you are low, re-throws Strength, Speed and Fire Resistance when they wear off.
+  - Shield Breaker (SMP, UHC, Mace): when the player you aim at blocks, swaps to your axe and hits (disables the shield 5 s), then back to your weapon.
+  - Auto XP (SMP, Crystal): repairs Mending armour with XP bottles when it is worn and nobody is close.
+  - MLG Water (UHC): water bucket just before you land a big fall, picked back up after; can put out fire.
+  - Auto Web (UHC): a cobweb on the closest enemy's feet when they come in reach.
+  - The throwing ones really look down for a tick (like Auto Mace's wind charges); nothing hides any of this, and anticheats flag automated combat.
+
+# V137
+- Koan (Utility): ZenClient's AI assistant, built from Prismatica's ARCHI. Press ; (rebind it in Controls: "Ask Koan"), or type /zen ask <question>, and it answers in a bubble at the top of the screen and speaks it aloud.
+  - It goes through the same Prismatica hub as ARCHI (same protocol, prismatica-hub/2), so your hub's Gemini key or Ollama serves both. The hub address follows Prismatica's own setting unless you set one in Koan.
+  - It knows your situation: where you are, health, gear, players around, the ZenClient modules you have on, and the Bed Wars game when one is on.
+  - Settings: Name (call it what you like), Hub, Voice, Copy to chat.
+  - The question and that report go to your hub, and from there to Google when the hub uses Gemini.
+
+# V136
+- Auto Bridge (Bed Wars tab): places blocks under you as you walk off an edge, so you bridge just by walking; hold jump while standing still to tower up. Picks a block stack from your hotbar (never TNT, beds or sand/gravel), can place up to 3 blocks a tick, optional "only while sneaking". It does not turn your head or hide anything: anticheats flag it.
+
+# V135
+- New Bed Wars tab with 23 modules. They read the sidebar and chat (written for Hypixel-style Bed Wars, works on most clones), and their HUD panels only show during a game (and in the HUD editor):
+  - Seeing: Bed ESP (every bed in its team colour, yours marked), Team ESP, Generator ESP (tier + seconds to the next drop), Resource ESP (dropped iron/gold/diamonds/emeralds), Invis Detector.
+  - Warnings: Fireball Warning (the ones flying at you), TNT Warning (fuse time), Bed Alarm (enemy near your bed), Void Warning, Low Blocks Warning.
+  - Panels: Resource Counter, Shop Calculator (what you can afford), Generator Timers, Team Status (beds and players left), Enemy Gear (armour tier + weapon), Bed Defense (what covers your bed, open sides), Upgrade Tracker, Kill Tracker (kills, finals, beds, K/D), Game Timer.
+  - Helpers: Bridge Assist (no falling off edges while bridging), Hotbar Refill (wool refills itself), Respawn Timer, Auto GG.
+
+# V134
+- Crash safety: if a module hits an error (ticking, HUD, ESP, world drawing, switching on or off) it switches itself off and says so in chat, instead of crashing the game. Details go to the game log.
+- New Movement category: Fly (moved from Utility), Auto Sprint, Step, Safe Walk and Elytra Boost. Step and Fly are flagged by anticheats; nothing hides them.
+- Chat commands: /zen toggle|on|off <module>, /zen bind <key> <module>, /zen unbind <module>, /zen list [on], /zen config list|load|save <name>, /zen code copy|paste, /zen waypoint [name], /zen hud, /zen menu, /zen update, /zen help. Module names autocomplete.
+- Configs page: Copy code / Paste code buttons share your whole setup with a friend in one paste.
+- Favourites and Recent: a star on every module card, plus Favourites (all categories) and Recent (switched this session) chips next to All / Enabled.
+- HUD editor: elements snap to the screen edges, the centre and each other with guide lines (hold Shift to place freely), arrow keys nudge the selected one, + / - resize, R resets it, Reset all. Open it from Settings > HUD layout or /zen hud.
+- Updates: the menu shows "V… ready" when a newer jar is waiting, and Settings has Auto update and Check now.
+- The menu code is split into UiStyle, MenuBase, StyledMenu and ClickGuiScreen (no visible change).
+
+# V133
+- 8 signature interface styles (Theme > Interface style, 26 in total), each with its own trick:
+  - Orbit: the categories sit on a ring that turns the one you pick to the top, around a breathing core.
+  - Deck: every module card is a little stack, and the one under the mouse lifts off it.
+  - Pulse: every module that is on shows a live heartbeat line across its card.
+  - Presets: PvP, Mining, Base hunt and AFK farm buttons load a whole loadout, switching modules one after another in a wave.
+  - Spotlight Tilt: cards lean towards the mouse, with a light and a glowing rim that follow the cursor.
+  - Live Preview: in Render, a small game scene shows what Storage ESP, Player ESP, Tracers, Hole ESP and Trajectories draw; click it to switch them.
+  - Island: the menu grows out of a pill at the top, and the pill shows what you just switched.
+  - Focus: one module at a time, big, with its settings; pick one on the left or use the arrow keys to slide to the next.
+
+# V132
+- 6 smooth interface styles (Theme > Interface style, 18 in total):
+  - Velvet: indigo glass with violet and pink lights drifting behind it, violet-to-pink switches.
+  - Halo: a floating glass card with two lights circling it, categories in a top tab bar with a sliding glass pill, modules as cards in two columns.
+  - Silk: smoky glass over drifting pink, peach and lavender light, a big italic title and soft outlined switches.
+  - Frost: icy frosted glass with a shimmer sweeping across, an icon rail and cards in three columns.
+  - Obsidian: near-black with champagne gold, a gold sheen running around the border and gold switches.
+  - Lumen: dark teal, categories in a top tab bar with a glowing underline, and modules that glow from underneath when on.
+
+# V131
+- 7 more interface styles (Theme > Interface style, 12 in total):
+  - Nebula: deep purple with pink and blue nebula light and twinkling stars.
+  - Sakura: a soft pink light theme.
+  - Forest: dark green with a warm golden light.
+  - Ocean: deep navy and teal, with light that slowly drifts.
+  - Mono: pure black and white, sharp corners.
+  - Synthwave: neon pink on purple, a sunset glow, a moving neon grid and retro monospace titles.
+  - Crimson: black and blood red.
+
+# V130
+- Theme > Interface style: pick the whole look of the menu.
+  - Zen: the navy glass menu.
+  - Aurora Glass: frosted glass over coloured lights, a slim icon rail, modules as cards in three columns.
+  - Terminal: monospace (JetBrains Mono), green on black, scanlines, [ ON ] / [OFF ] switches.
+  - Daylight: a light, white menu.
+  - Ember: warm amber and wine colours, big italic serif titles and module names.
+  Each style switches the accent colour to its own (you can still pick another one under Accent colour).
+
+# V129
+- Menu animations and sounds work again when the Interface module is off: they follow Settings > Menu animations / Interface sounds / Toggle sounds directly.
+- ALL OFF no longer switches off Interface (the menu's own look and animations).
+
+# V128
+- The menu ignores the old menu's size setting (often shrunk a lot), which forced it into its lowest-detail mode and made it blurry; it now has its own size (Settings > Menu size, Normal by default) and uses its sharpest 2x mode on 1440p screens.
+
+# V127
+- The blue italic words in the menu ("Render", "Client"...) use a real italic serif (Cormorant Bold Italic) instead of a slanted copy of Playfair, which Minecraft's font engine drew unevenly.
+
+# V126
+- Menu icons are now smooth vector icons (the same shapes as the design), drawn anti-aliased at your screen's exact pixel size instead of from blocky lines: categories, tabs, logo, search, arrows, grid/list, delete and remove.
+- Two more sharpness steps (1.25x and 1.75x), so the menu matches your screen's density more often (e.g. 150% Windows scaling).
+- The menu shows the normal mouse cursor instead of the pixel-art neon pointer.
+
+# V125
+- The first time the menu opens, one line in the game log says the real window and drawing resolution, the GUI scale and whether the menu's fonts loaded (to find out why it can look pixelated on some screens).
+
+# V124
+- Fixed a crash on start-up when the Optimizer was left on: it switched itself on before Minecraft had loaded its video options. It now waits for the game to be ready.
+
+# V123
+- The menu now uses the design's real fonts: Inter for all text (regular, medium, semibold, bold) and Playfair Display semibold italic for the accent words ("Render", "Client"...), converted so Minecraft draws them sharp at your screen's resolution.
+
+# V122
+- Tested in game: the menu holds 60 FPS with every tab open and uses about 1-2 ms per frame.
+- The light behind the title is now a soft round glow instead of a hard-edged band.
+
+# V121
+- The menu no longer drops your FPS: rounded corners, outlines and glows are now drawn from small cached textures (a few draw calls each instead of hundreds), and the Configs count no longer reads the disk every frame.
+
+# V120
+- New menu, drawn at your screen's real resolution: smooth rounded shapes and a proper font (Noto Sans) instead of stretched pixels, so it looks the same as the design.
+- Sidebar with the module categories, plus Settings, Theme, Configs, Friends and Keybinds tabs that all work: language, menu size, animations, sounds, safeguards and module list; accent colours and panel opacity; save, load and delete configs; add and remove friends; every keybind in one place.
+- Modules are rows with a switch; click one (or its arrow) to unfold its settings in place: sliders, switches, option buttons, colours and its keybind. Grid view puts them in two columns, All / Enabled filters them, typing anywhere searches.
+- Smooth everywhere: the menu fades and zooms in, the tab highlight slides, rows cascade in and lift on hover, switches spring, settings unfold, sliders glide, tooltips fade in after a moment. ALL OFF keeps its shockwave effect.
+
+# V119
+- New menu look: navy glass window with an electric blue glow (new "glacier" theme, picked for you once; THEME still cycles to the old ones).
+- Smooth everywhere: the menu fades and zooms in, the tab highlight slides between tabs, cards cascade in and lift on hover, switches are round pills that spring, the settings drawer slides open and its rows glide in, sliders ease to their value, a star pops when you favourite a card.
+- ALL OFF now shakes the menu with a red shockwave and flash, "ALL OFF" in big letters, and the cards power down in a wave; RESTORE answers with a blue shockwave, a light sweep and the cards powering back on one by one.
+- PROFILES moved to the footer next to THEME, LANG, RELOAD, SAFEGUARDS and EDIT; the cards/list switch is now a small toggle next to the search.
+
+# V118
+- Optimizer (Render): one click for more FPS. Turns down the video settings that cost the most (Light, Strong or Potato) and puts yours back when switched off; Adaptive distance lowers the render distance by itself while the FPS is under Target FPS; Pause heavy modules switches off the world scanners while it's on.
+- Lag check (in the Optimizer): times every ZenClient module for 5 seconds, names the slowest, and checks the game's memory, graphics chip and whether Sodium is installed.
+
+# V117
+- Injection: Re-attach puts ZenClient back into a game it was detached from, with no restart (launcher Inject tab, or /zen reattach in the game); /zen detach takes it out from inside the game.
+- After injecting, a chat line says the version and how many hooks went in, and names any that did not (usually another mod changed that code); the launcher and /zen status show them too.
+
+# V116
+- Pet: Kind picks a wolf, fox, cat or allay instead of the iron golem; a Level after its name grows with the time it spends with you (with a burst at each level up); Trick makes it jump and spin.
+- Minigames: 2048 next to Snake on the pause menu (arrow keys, WASD or ZQSD).
+
+# V115
+- Chat Tools (Utility): timestamps on messages, Hide words to drop messages you don't want, and a sound plus a gold mark when a message mentions your name or a Highlight word.
+- Auto Respawn (Utility): respawns after a short wait and writes where you died.
+- Friend Alerts (Utility, on): a message and a sound when a friend joins or leaves.
+- Hotbar Presets (Utility): save up to 3 hotbar layouts and load one back; items are swapped in from your inventory.
+- Elytra HUD (HUD): while gliding, speed, height, climb, pitch, elytra durability and fireworks left.
+- AFK Warning (Utility): rings when you have been still for a few minutes, and when you get hurt while away.
+
+# V114
+- Selection Tool (Build): hold a stick, left click a block for corner A and right click for corner B; shows the size, volume and distance, and Count blocks lists what is inside. The clicks stay in your client.
+- Build Stats (Build): blocks placed, blocks per minute and a build timer that only runs while you place.
+- Build Grid (Build): a grid of block lines on the ground around you, with a brighter line every 5 blocks.
+
+# V113
+- PvP Stats (HUD): crystals you placed and broke, totems you used, and totems popped by players around you, with a chat line per pop.
+- Damage Numbers (Render): numbers rise from entities as they take damage (healing too, if you want).
+- Combat Cooldowns (HUD): under the crosshair, your attack charge, hotbar items on cooldown (pearls, chorus, wind charges...) and a warning when your shield is disabled.
+- Low Health (Render): the screen edges pulse red when your health is low, faster the lower it gets.
+
+# V112
+- Potion Timers (HUD): your effects with level and time left, shortest first, red when about to run out.
+- CPS Counter (HUD): clicks per second for both mouse buttons, and your best.
+- Inventory Preview (HUD): your 27 main inventory slots on screen.
+- Session HUD (HUD): time played this session and on this server, kills and deaths with K/D, and your combo of hits in a row (best too).
+- Every HUD panel can be moved like the others.
+
+# V111
+- Chunk Borders (Render): the edges of your chunk and its neighbours, with a ring every 16 blocks.
+- Breadcrumbs (Render): a fading line along the path you walked, to find your way back (Clear path to start over).
+- Portal ESP (Render): nether portals, end portals and end gateways in the loaded chunks, one box per portal.
+- Player Info (Render): tags above other players with health, ping and their most worn armour piece in %; friends green.
+- Time Changer (Render): pick the time of day and the weather you see; only your screen changes.
+
+# V110
+- AH Helper (Utility, on): in /ah, listings turn green when under the going price and red when overpriced (Cheap under / Dear over); Price alerts pick items to be told about in chat, with a sound, when one is listed cheap. It only reads the screen, it never clicks.
+- Wallet (HUD): your balance from the server's sidebar, money made this session and per hour, a daily goal with a progress bar, and what your inventory is worth at AH prices.
+- AH Price Tracker: tooltips show the price trend against the day before (▲ / ▼ %), and Export CSV writes every known price day by day.
+- Config Sync also carries AH prices between your PCs (the newer file wins).
+
+# V109
+- /zen (or /zen status): shows the version, whether ZenClient is injected or installed, the hooks applied, how many modules are on, the server and its setup, and the last config sync.
+- Server Profiles (Utility, on): Save for this server remembers every module and setting for the server you are on; joining it again switches that setup in, leaving puts back what you had.
+- Config Sync (Utility): same settings on all your PCs through a shared folder (ZenClient\sync in OneDrive by default). With Auto it takes newer settings when the game starts and pushes yours when it closes; Push now / Pull now by hand.
+
+# V108
+- Pet: it now stays near you on a leash instead of sticking behind your shoulder. Turning the camera no longer moves it, so you can look at it; it follows once you walk more than 3 blocks away and appears in front of you.
+- Pet: new options. Follow distance and Speed; Stay (sits where it is); Hover (floats and bobs); Glow (outline through walls); Rainbow name; Flower (crouch next to it for a second: it holds out a poppy and shows hearts); Trail (sparkles when it walks); Reactions (a few words after its name when you get hurt, are low on health or food, and at nightfall).
+- Item picker: Auction Flipper's Items to flip, AutoSell's Skip items and Item ESP's Only these items are now picked from a searchable list of every item, with icons, instead of typed. What you had typed carries over. Item ESP now shows exactly the picked items (Diamond no longer also shows diamond tools).
+- Auction Flipper fixes: the bottom row of the auction menu (filter, pages, balance) is no longer read as listings; only prices it is sure of are remembered; prices far off the rest (over 8x or under 1/8 of the median) are ignored; a snipe needs at least two other listings at a similar price, so one dear or misread listing can no longer make an ordinary price look like a bargain; it stops retrying an item after too many failed buys; a step stuck for 30 s closes the menu and moves on; an error pauses it instead of breaking it (written to menus.txt and the game log).
+
+# V107
+- Seed Predictor: Ore test button. Compares the predicted ores with the chunks loaded around you and writes in chat how many predicted ores are really there, how many real ores the prediction had, and a verdict on the seed and version.
+- Injection: Detach button in the launcher's Inject tab. Switches every module off, stops ZenClient's ticking and saving and puts the game's own code back, without closing the game (the classes stay loaded; restart the game to inject again).
+
+# V106
+- Spawner Finder (Render): spawners in the chunks around you, with the mob they spawn and the stack size from the hologram above them on DonutSMP.
+- Shulker ESP (Render): shulker boxes placed and dropped; a dropped one shows how many stacks are inside and what they are worth, without picking it up.
+- Item Value ESP (Render): dropped items labelled with what they are worth at AH prices (shulker boxes with everything inside), coloured by worth; Min value hides cheap ones.
+- AH Price Tracker (Utility, on): learns prices from every /ah page you open (on top of the Auction Flipper), keeps a price history per item, shows the AH price in every item tooltip and, for a shulker box, what its contents are worth, so you can value one in a menu, a listing or a trade without taking it. The Companion's Flipper page has an AH prices chart (lowest and average per day, pick the item).
+- Spawner Profit (HUD): what the spawners around you earn per hour at AH prices, per mob and in total. Set Kills per hour to your server's rate.
+- Villager Trade Scanner (Utility): villagers labelled with their job and level; open one once and its best trades stay on its label (enchanted books first, gold label for Mending), remembered per server.
+- Trade Scam Checker (Utility, on): in trade menus, a red warning when items change at the last moment without your click, a yellow one for renamed items made to look like something else ("Netherite Ingot" that is really dirt), and the trade's AH worth.
+- Base Alarm (Utility): Set base here, then a bell, notification and chat line when a player who isn't your friend comes within Radius of it (while your client can see that area).
+- Auto Sort (Utility): a Sort button on chests, barrels, ender chests and shulker boxes, or Sort on open.
+- Friends (Utility, on): /friend add, remove, list. Friends are never targeted by Aim Assist, Trigger Bot, Crystal Aura, Anchor Aura or Auto Mace, show green in Player ESP and don't set off Base Alarm.
+- Pet (Style): a buff mini iron golem only you can see, "Fable 5.2 Σ", that follows you and flexes. It can't be hit or pushed and the server never knows about it.
+- Minigames (Utility, on): Snake in the pause menu (the same Snake as before, best score and achievement included).
+# V105
+- Raid Check (Utility, new): tells whether the bases Base Finder shows, and the stashes Stash Finder shows, have already been raided, as soon as their chunks are loaded. Raided: a sign raiders left ("raided by", "rip", "gg", "looted"...). Likely raided: containers or spawners gone since you last saw it (counts remembered per server), or no containers left with debris or lava/fire. Signs of a raid: dropped items lying there, or lava/fire placed inside. Otherwise it looks intact, with its chest and spawner counts. The verdict shows above each base and you get an alert when one turns out raided. It cannot see inside chests, so a base looted with its chests left standing still reads as intact.
+# V104
+- Structure Detector, From the seed works now: in V103 it stopped with "Tag ... can't be dereferenced" and marked nothing. Checked outside the game with a real seed: the trial chamber it puts at -83728 208560 is the one seen in game at -83731 208548. Overworld, Nether and End.
+# V103
+- Structure Detector, From the seed (new, on): also marks where the world seed puts the structures you picked, even ones the server hides underground, labelled "(seed)". It uses Seed Predictor's Seed (type it there or with /predictseed). It follows the game's own placement rules and biomes but has no terrain, so a few spots may not really have one; once you see the real one, the seed mark gives way to it. Dungeons, geodes and fossils only come from what you see.
+- Sound Detector ignores your own sounds better: what you break, place, open or hit, and your own arrows, pearls and tridents.
+# V102
+- Sound Detector (Render, new): everything you can hear, shown where it came from. A round radar (turned with your view) puts a dot on each recent sound, farther ones on the edge so you still see the direction; a list shows the last sounds with an arrow to where they came from, the game's own subtitle ("Chest opens", "Footsteps"), who made it (the player or mob there) and how far, with (+5) / (-12) when it is above or below you; short pings mark them in the world. Pick what to listen to: Players, Footsteps, Hostile mobs, Animals and items, Blocks. Your own sounds are skipped (Ignore near you), and the same sound repeating in one spot counts up (x6) instead of filling the list.
+- Structure Detector (Render, new): finds the structures you pick in the chunks around you by the blocks they are made of, boxes them and names them, and tells you when a new one turns up. Trial chambers, ancient cities, strongholds, mineshafts, dungeons, desert and jungle temples, ocean monuments, woodland mansions, pillager outposts, villages, trail ruins, ruined portals, geodes, fossils, nether fortresses, bastions and end cities, each with its own switch. It only sees what the server sends, so underground structures a server hides stay hidden (Seed World finds those from the seed).
+# V101
+- Fly (Utility, new): fly outside creative. Creative mode switches on the game's own creative flight at the Speed you set (same controls: jump to go up, sneak to go down, double-tap jump has no effect while it is on); Velocity mode moves you at a fixed speed in the direction you press and stops dead when you let go, with its own Vertical speed. It switches itself off when you restart the game. Servers that don't allow flight kick you after a few seconds in the air, anticheats flag it, and the fall still counts when you land, so switch it off near the ground.
+# V100
+- Ghost (Utility, new): a privacy module for streams and screenshots. Switch it on to silence the watermark, the toast notifications, the title-screen art and the start-up intro at once, and to shut Discord presence and the Companion port off; bind it a key and hold it to hide every HUD overlay until you let go. Hide from module list keeps Ghost itself out of the on-screen list; each kill has its own switch.
+# V99
+- Injector (new): load ZenClient into a Minecraft that is already running, with no restart and nothing in the mods folder. Open ZenClient Launcher ▸ Inject: it waits for Minecraft, then lists the running game with an Inject button (pick the build to load). It needs ZenClient Agent.jar (new, next to the builds) and a JDK on the computer (Java with its attach tools, for example Eclipse Temurin 21+); the game must be Fabric 1.21.11 with Fabric API. Every module works. Limits: ZenClient's keys (Right Shift, End, B, M) work but are not listed in Controls or saved in options.txt, the game does a short resource reload as ZenClient's sounds, fonts and translations load, and ZenClient cannot be taken out again without closing the game. It refuses to load if ZenClient is already in the mods folder. Not a ZenClient jar to put in mods: the normal jar still does that.
+# V98
+- Seed Predictor shows exactly the blocks picked in Blocks to find: taking Deepslate Diamond Ore out of the list now hides it (picking Diamond Ore used to bring its deepslate kind back). A block taken out disappears at once. Deepslate Diamond Ore is now in the list by default, since most diamonds are that kind.
+# V97
+- Seed Predictor: easier to give it the seed. Type /predictseed <seed> in chat (it switches the module on too), or click the Seed row, which now says "click to type" while it is empty. The "no seed" chat message has a link that puts /predictseed in the chat box for you. In singleplayer, leaving Seed empty uses that world's own seed.
+# V96
+- Seed Predictor (Render): type the server's world seed in Seed and pick the blocks in Blocks to find (diamond ore and ancient debris to start with; any ore works, its deepslate kind comes with it). It works out where the seed puts them around you and marks them, even where the server hides ores, with no singleplayer world needed. It rebuilds the seed's terrain with Minecraft's own world generation (caves, water, lava, bedrock, the big iron and copper veins) and places every ore with the same random numbers as the server, so each vein comes out exact; tested block for block against the game's own ore code. Simulate caves off is faster but less exact. Labels name the nearest veins, Nearest in chat gives their coordinates, and Check seed compares the biomes around you (and the seed hash the server sent) to tell whether the seed is right. Works in the Overworld and the Nether. Structures (mineshafts, strongholds...) are not simulated, so an ore can be predicted where a mineshaft cut through.
+# V95
+- Library menu (Interface ▸ Menu style, or Tab in the menu): a second in-game menu in the style of the Companion window. A sidebar with All modules, Enabled, Favorites and every category with its count, a search box (just type), modules as cards (switch, description, settings count, favourite star) and the settings in a panel on the right (keybind, switches, sliders, choices with ‹ ›, colours, text and block lists). Right Shift opens whichever menu you picked; Tab switches between them. Favourites and keybinds are shared with the classic menu.
+# V94
+- Companion, new look: a sidebar with Dashboard, Modules, Flipper and Map, every category with its module count, a Quick switch (Ctrl+K: type a module's name, Enter switches it) and you at the bottom; a search bar on top and a status bar below. Modules is now a library of cards (icon, switch, description, "N settings", a star for Favorites) with All / Enabled / Favorites and a category list; settings open in a panel on the right. The Dashboard has stat tiles, the Flipper, a 14-day profit chart, you and what is on; the Flipper page has its holdings, listings and the 30-day history. Inside ZenClient Launcher the sidebar shows only its icons.
+- ZenClient Quick Play.exe (in the ZenClient folder): a small window with one big Play button that runs the launch sequence and closes itself once the game is up.
+# V93
+- Start-up intro (Interface): the first time the title screen shows, the warp tunnel speeds up while a ring fills and ZenClient's start-up report types out (modules, what is on, theme, Fabric API, the Companion), then the logo lands with a colour-split glitch and a hexagon burst opens onto the title screen. Click or any key skips it; Start-up intro turns it off.
+- ZenClient Launcher: Play now runs a full-window launch sequence. Every line is a real step (profile, installing the newest build, mods, the backup, opening Dawn, waiting for Minecraft, ZenClient loaded, the Companion connecting) with a progress bar, sounds and a ZENCLIENT LOADED finish that opens the Companion tab. When the game or the Companion comes up by itself, a banner says so and the Companion button pulses. Launch animation and Sounds are in Settings.
+# V92
+- Auction Flipper history: every buy, sale and delivery is saved per server and per day (config/zenclient/flipper/history.json), so profit no longer starts from zero after a restart. The Companion shows it under the Flipper as Profit per day: today, 7 days, 30 days and all time, a bar per day for the last 30 days (hover a day for its sales, spending and best flip) and a Table view.
+- Auction Flipper remembers the prices it has seen (flipper/prices.json) and starts with them next time instead of learning again. Price memory (new, 6 hours by default) sets how long a price counts.
+- ZenClient Launcher: Browse also finds resource packs and shaders on Modrinth (installed into resourcepacks and shaderpacks). New Backups tab: saves ZenClient's data (settings, waypoints, stashes, Seed Diff finds, Sus Chunks, Flipper history) to a backups folder next to the builds, which OneDrive copies to your other computers; restore any of them (what you had is saved first). It also backs up by itself each time you press Play, keeping the last 10.
+# V91
+- ZenClient Launcher (now ZenClient Launcher.exe in your ZenClient folder): the Companion is built in. Its Companion tab shows the Companion dashboard, modules and map right in the launcher window while the game runs with the Companion module on (Own window still opens it apart). New Browse tab: search Modrinth for Fabric mods for your Minecraft version and install them with what they need; the Mods tab marks mods from Modrinth and updates them (old jars kept in config/zenclient/launcher/mod-backup).
+# V90
+- ZenClient Launcher: double-click "ZenClient Launcher" in your ZenClient folder for a launcher window next to Dawn. Its Play button puts the newest ZenClient build in your Dawn profile (the old jar goes to config/zenclient/update/backup) and opens Dawn, where you press Play as usual; Dawn still signs you in. Versions lists every build with its notes and installs or rolls back any of them, Mods switches the profile's mods on and off, Logs shows the game log (filter, ZenClient lines, errors) and crash reports, and Open Companion appears while the Companion module runs.
+- The game now leaves a note (config/zenclient/running.json) while it is open, so the launcher never swaps the jar under a running game: a version picked while playing installs as soon as the game closes.
+# V89
+- Companion (Utility): a dashboard window that runs next to the game. Switch the module on, then click Open window, or double-click "ZenClient Companion" in your ZenClient folder. It shows the Auction Flipper live (what it is doing, profit, spent, what it holds and has listed, its messages), every module with on/off switches and all their settings, and a map of your stashes, Seed Diff finds and waypoints around you (scroll to zoom, drag to move, click a mark to copy its coordinates). It talks to the game only on your own computer (127.0.0.1) with a new key each session; Allow control off makes it view-only.
+# V88
+- Auction Flipper, Find deals in: Recent listings (new, the default) opens /ah sorted by Recently Listed and reads the newest listings of every item in one go, instead of searching the items in Items to flip one by one. It remembers the prices it sees for each item (last 30 minutes), and when a new listing is well under them it searches that item sorted by Lowest Price to check, then snipes and relists as before. It switches the auction's Filter between Recently Listed and Lowest Price by itself. It needs a few minutes to learn prices, and only plain items count (no enchanted gear or filled shulkers). Items to flip still checks the list item by item, and is needed to fill orders.
+# V87
+- Auction Flipper, relisting: when cheaper copies show up after a snipe, it no longer holds the items but lists them at what it paid plus Min margin, above the cheaper ones, so they sell once those are gone. Items it bought that leave your inventory some other way (/sell, moved, used) are no longer counted as its own, which also used to stop it from sniping that item again. It reads the server's chat replies: "This item was already bought" ends a purchase straight away, and a failed listing says what the server answered. menus.txt is no longer wiped when it is switched on (past 2 MB it moves to menus-old.txt) and also logs the server's replies.
+# V86
+- Auction Flipper: Buy and sell does both kinds of flip again. It delivers a listing to an order when an order pays more, and otherwise snipes and relists. Fill orders only and Snipe and relist only do one each. On DonutSMP listings almost always cost more than orders pay, so the order kind alone almost never buys anything.
+# V85
+- Auction Flipper, Snipe and relist (new Mode): buys the cheapest listing of an item when it is well under the next cheapest one, then puts it back up for sale Undercut % under that with /ah sell. It needs at least 3 listings to compare, the auction sorted by Lowest Price, and never relists under what it paid. Every minute it reads /ah ▸ Your Items to see which of its listings sold, and stops sniping while Max listings of its items are still up. Scan only now shows these snipes too. The order mode is now called Fill orders.
+- New versions are also copied to the ZenClient folder in OneDrive as zenclient-V<n>.jar, like the older ones.
+# V84
+- Auction Flipper: reads DonutSMP's auction prices. Its listings only show "$ 11.8K" with no "Price" word, so V83 never trusted them enough to buy; a lore with a single $ amount now counts as the price.
+# V83
+- Auction Flipper (Utility): for each item in Items to flip it opens /orders and /ah, and finds auction listings that cost less than the best buy order pays for them. Scan only (the default) lists those deals in chat with the profit; Buy and sell buys them (checking the confirm menu shows the same item and price) and delivers them to the order, never at a loss. Min profit, Min margin, Max price and Budget limit what it buys, deals that look too good are skipped (Max margin), and it only sells what it bought itself. Every menu it reads is saved to config/zenclient/flipper/menus.txt, so the menu words can be tuned if a price is misread.
+# V82
+- Seed Diff (Render): compares every loaded chunk with the seed world set in Seed World, block by block. Whatever world generation did not make, a player did: placed blocks (green), natural ground dug out into tunnels and rooms (orange), mined ores (cyan), structure blocks taken away. Chunks that add up to Min score are marked with the counts ("Player-made 120: 80 placed, 150 dug, 3 mined"), remembered per server and shown around the camera, so Freecam finds them again from anywhere. Trees, plants, fluids, snow and ice never count (DonutSMP pastes its own trees and bushes), and neither does stone or ore where the seed world has something else, since that is the server hiding or faking blocks; a section that comes back almost all air is taken as hidden, not dug. Scan report tells what was compared.
+# V81
+- Seed World (Render): put the folder name of a singleplayer world made with the server's seed in Seed world, and it marks where that world has the blocks you pick (diamonds and ancient debris by default; any ore, spawners, budding amethyst...) and its structures (trial chambers, ancient cities, strongholds, mansions...; Small structures adds mineshafts, ruined portals and the like), around the camera, so Freecam shows them anywhere. It reads the seed world's save files directly, so the server cannot hide any of it. Blocks the loaded world shows as air are skipped (Hide mined). It only knows the parts of the seed world that were generated: fly over an area in that world (or pregenerate it) to cover it, then Reload seed world. Check seed compares the ground around you with the seed world and tells how well it matches.
+# V80
+- Reveal Probe and Leak Finder work with Freecam: their marks now show around the camera instead of around you, so you can fly Freecam over places you walked through earlier and see every real block the server revealed there (and the hidden lights Leak Finder found this session), even where those chunks are no longer loaded. Walk or fly past an area close enough for the server to reveal it, then look at it later from anywhere.
+# V79
+- Stash Finder, Snapshots: when it finds a stash it saves the blocks around it (Snapshot margin, 8 by default), and saves them again each time you come back or the storage count changes. Middle click a stash in the list to fly the Freecam camera there, from anywhere: where the real chunks are not loaded, the saved blocks are drawn as see-through ghosts, with outlines for the chests, ender chests and shulker boxes (they have no block model to copy). Hide natural blocks (on by default) leaves stone, dirt, water and the like out so you see the build and its storage. It shows the stash as it was when you were last there, not live; the list says which stashes have a snapshot.
+# V78
+- Leak Finder (Render): shows what the server still gives away about places it hides. Hidden lights: the server sends the real light even where it hides the blocks, so a spot that glows with no torch, lantern or glowstone you can see is a hidden one (Min light, Ignore lava pools). Sounds from where they happen (chests, doors, pistons, anvils, placed blocks, players eating or swapping armour; Mob sounds optional), block events with the real block named (chests and shulker boxes opened, pistons, note blocks, bells, active spawners), blocks other players break or place, and server-wide events (wither spawns, end portals, dragon deaths) at their coordinates. Marks fade after Keep for; what happens right next to you is skipped.
+- Reveal Probe (Render): learns how the server hides blocks. It records every block the server swaps from fake to real, how far you were, and whether you could see it, then Report tells you in chat: whether it reveals what you can see, everything within some distance, or only around blocks you mine, whether it sends decoy ores (ores at heights the world never makes them, sections packed with ores), and how many remembered blocks it hid again. Every valuable block it reveals (ores, storage, spawners) is remembered per server and marked when it is hidden again or out of range.
+# V77
+- Sus Chunks learns each server's world. DonutSMP's own world generation makes saplings, leaf bushes and bee nests full of honey, which is why those were all it flagged there. After 2000 chunks it notices a trace that shows up in many chunks out in the wild (or most bee nests full, most berry bushes picked, most kelp grown), ignores it on that server from then on and tells you once; old finds that only had those are removed. Scan report says what is ignored; Forget all (or turning Learn the world off) starts over.
+- Sus Chunks, Sus blocks: an editable block list, like the block lists of other clients' sus chunk finder configs. By default it holds blocks that are in no vanilla structure: shulker boxes, beacons, respawn anchors, enchanting tables, anvils, pistons, observers, slime and honey blocks, scaffolding, lodestones, crafters, droppers, jukeboxes, netherite and emerald blocks. Two of them in a chunk make it sus. If the server's world turns out to make one of them, that block is learned and dropped too.
+# V76
+- Sus Chunks, placed leaves fixed for real: a leaf now only counts when it is persistent AND has no log within 6 leaves (hedges, leaf walls, leaf roofs). Pasted trees, like the ones DonutSMP's world has, never count any more, even with all their leaves persistent (tested on 8 big trees, 1419 leaves: none counted). Finds from the old rule are removed once.
+- Sus Chunks, Surface traces (new, on by default), things you can see from the air even where the server hides what is underground: bee nests with honey (generated nests never have any, bees only bring it home near a player), picked berry bushes (generated ripe), planted saplings (never generated), and looted End ships (the elytra frame is empty).
+- Sus Chunks only shows finds at or above your current Min score, writes what it has seen to the game log once a minute, and the Scan report covers the new traces.
+# V75
+- Smoother: Sus Chunks and Base Finder no longer rescan every loaded chunk over and over. Each chunk is scanned once, nearest first, then only checked again every 30 seconds (Sus Chunks) or 10 seconds (Base Finder), using at most half the time per tick they used before, so they sit idle once the chunks around you are done. They only save when something changed, Sus Chunks writes its file in the background, and it shows at most the 24 nearest labels.
+- Sus Chunks, placed leaves: now a setting of its own, and it turns itself off on servers whose own trees have "placed" leaves (on DonutSMP every tree top was being flagged). Once 40 chunks with leaves have been seen, if 30% or more of them have placed leaves, leaves are ignored on that server and the finds that only had leaves are removed. Forget all resets it.
+- Sus Chunks, Scan report: tells you what it has looked at this session (kelp tips and how many grew, cane and cactus tops, spawners and how many were activated or too close to judge, rotated deepslate, Nether roof blocks, chunks with leaves), so you can see it is checking and why nothing turned up.
+# V74
+- Sus Chunks (Render): marks chunks where players left traces without building anything. Plants only grow while a player is near and world generation gives them fixed ages, so it spots kelp that grew (generated kelp tips are age 20 to 23) and sugar cane and cactus tops that counted random ticks. It also spots spawners whose countdown moved (someone came within 16 blocks), rotated deepslate and placed leaves (world generation never makes them), and blocks on the Nether roof. A player who stays put keeps a square of chunks loaded around them, so chunks with growth close together become an area, and its middle gets a pillar and "Someone stayed here?": that is where they were. Your own presence makes plants grow too, so chunks you kept loaded for 30 seconds or more (counted even while the module is off), the spawn chunks and spawners you went near are left out. Found chunks and areas are remembered per server (Open list; left click for a waypoint), and alerts are grouped so they do not flood the chat.
+# V73
+- Auto Mace, spear mace fixed: it now does the real spear-mace swap. Between hits it holds your spear, and on the hit it switches to the mace and attacks in the same tick, then goes back to the spear (attribute swapping), so the smash lands from as far as the spear reaches (4.5 blocks) and with the spear's attack charge. Before, it held the mace on the way up, so the swap never carried the spear.
+- Auto Mace, Lunge dash fixed: spears need a full charge to jab, and the charge counts for the item in hand, so it now holds the spear before jabbing (it used to check the charge against the mace and almost never dashed).
+# V72
+- Auto Mace, stun slam: with an axe in your inventory (it is moved to the hotbar if needed), a target holding up a shield is hit with the axe first, which disables the shield, and smashed with the mace in the same tick, at full damage (Stun slam: Shield, Always or Off).
+- Auto Mace, spear mace: in the air but too far to hit, it jabs with your Lunge spear toward the target, which dashes you at them, and swaps back to the mace for the smash (Spear lunge, Lunge range). Once per jump; Lunge does not work while gliding or in water.
+# V71
+- Auto Mace (Combat): mace smashes the nearest target every time you fall onto it. When you are falling far enough for a smash (Min fall) and a target is in reach, it takes out your best mace (most Density), turns your view to the target and hits. Auto wind charge: on the ground near a target it throws a wind charge at your feet, which launches you up, so the next smash follows on the way down, over and over; a mace with Wind Burst bounces you up by itself. Elytra dives work too: stop gliding above them and it smashes as you drop in. There is no Fly: it would mean faking your position to the server.
+# V70
+- Crystal Aura (Combat): places end crystals next to the nearest target and breaks them, with the same clicks you would make, within your reach and without turning your view. It works out the exact blast damage (armour, Blast Protection, line of sight, difficulty) for the target and for you: it only blasts for at least Min damage (or a kill), and while Safeguards are on never for more than Max self damage or your last hit points. It waits for the target's hit cooldown so no blast is wasted (Wait for cooldown), breaks the enemy's crystals too (Break any crystal), and takes crystals from your offhand or hotbar (Auto switch, Switch back). Mobs targets the Practice duel bot.
+# V69
+- Base Finder (Render): scores every loaded chunk on how much it looks like someone's base and marks the likely ones with a box around what it found, the score and the reasons ("Base? 46: 4 shulker boxes, 6 item frames, 2 lit sections"). It counts storage (shulker boxes, ender chests, beacons and hoppers weigh most; chests little, since nature has them too), item frames, armour stands, signs, placed lights, glass, concrete, diamond/emerald/netherite blocks, lit portals, redstone, tamed or named animals, villager halls, animal pens, dropped items, very busy chunk sections, and player activity (players there now, players Player Tracker saw there, logout spots). Villages, mansions, outposts, trial chambers and ancient cities are scored much lower, and with New Chunks on, freshly generated chunks score zero. Found chunks are remembered per server (Open list: score, coordinates, distance, direction; left click for a waypoint), and an alert tells you when a new one turns up. It only sees loaded chunks, so travel around with it on.
+# V68
+- Player Tracker (Render): remembers where every player was last seen on each server, even after they leave your range, and keeps it between sessions. Players out of range get a marker at their last spot with their name and how long ago (Marker range). Player ESP labels get the player's coordinates and which way they are from you (N, NE, E...). Open list shows everyone seen: coordinates, dimension, how long ago, distance and direction; filter by name, left click for a waypoint there, right click to forget, middle click to copy the coordinates. It can only remember players the server showed you: nobody can see players outside the server's range.
+# V67
+- Auto Armor (Combat): wears the best armour you carry (armour, toughness and protection enchantments; Prefer Blast or Protection) and swaps out a worn piece that is about to break. It never touches an elytra, a pumpkin or a head you chose to wear, nor a cursed piece.
+- Auto Eat (Combat): eats food from the hotbar when your hunger bar is low and a golden apple when your health is low (Hunger, Gapple health), then goes back to your slot. It eats at the normal speed, from the offhand too, and never eats rotten flesh, spider eyes, pufferfish, chorus fruit or poisonous food.
+- Auto Tool (Utility): while you mine, holds the fastest hotbar tool that still gets the drop (Efficiency counted, shears for leaves and wool, a sword for cobweb), skips tools about to break, and goes back to your slot after.
+- Inv See (Utility, bind a key): look at a player and see their armour and held items with durability and enchantments (hover for the full tooltip), whether they hold a totem, their health, and what is inside a shulker box in their hand. A server never sends the rest of another player's inventory, so this is everything a client can see.
+# V66
+- Auto Totem (Combat): keeps a totem of undying in your offhand. When one pops, the next one from your inventory goes in on the next tick (Delay to wait longer), also with a chest open. Options: Replace offhand (swap out a shield or food, or only fill an empty hand), Below health (only when you are low), Use hotbar, and Alerts that tell you when a totem pops, how many are left, and when you have none. The module list shows how many totems you carry.
+# V65
+- Waypoints at coordinates: the waypoint list (Waypoints > Add at coordinates, or Open list) has a box for X Y Z. Type 120 64 -300, or just X and Z (120 -300) to keep your height, or ~ for your own position (~ ~10 ~ is 10 blocks above you). Pasting a line such as the F3 one (XYZ: 120.5 / 64 / -300.2) or a chat message works too. Leave it empty to save the waypoint where you stand, as before.
+# V64
+- The duel bot now plays crystal PvP (Practice > Mode: Duel): it places end crystals where they hurt you most and itself least, breaks them with the same reach and rules as you, times its blasts to the end of your hit cooldown, breaks your crystals, eats golden apples, and puts a new totem in its offhand after a pop.
+- How well it plays depends on the Bot level. Rookie reacts in 0.7 s, clicks slowly and misjudges blasts; Fighter, Veteran and Elite get faster and more accurate (Elite is close to a strong ranked player); Nightmare reacts the next tick, clicks every tick, works out every blast exactly and re-equips a totem in one tick, which is faster than a human can play. Every level wears diamond or netherite with Blast Protection and carries 2 or 3 totems, so the difference is how it plays.
+- The kit has 64 end crystals (Practice > Give crystals). The mercy rule (round lost below Mercy health) now waits while you still hold a totem, so you can fight on after a pop.
+- Duels always run on Normal difficulty (yours comes back when you leave Practice): on Hard you take 50% more explosion damage and the bot does not, which would make every level much stronger.
+- Fixed: in V63 the bot had one more life than shown (the game used the totem in its hand, then the bot "popped" once more).
+# V63
+- Practice duel bots now have difficulty levels (Practice > Bot level): Rookie, Fighter, Veteran, Elite and Nightmare change the bot's health, damage, speed, knockback resistance, sword and armour (up to enchanted netherite), how many totems it pops, and how often TNT lands near you. Custom keeps the old manual settings.
+- The bot really pops totems: when it would die it flashes with the totem effect, heals to half its health and fights on, until it has none left (the totem in its hand disappears with the last one).
+- Adaptive level: the bot gets stronger after 3 wins in a row and weaker after 2 losses in a row.
+# V62
+- Removed the Ctrl+Space shortcut (it opened the quick search bar in game).
+# V61
+- The rest of the in-game screen in the neon style (Interface > Styled HUD): the chat (dark glass lines with an accent edge, a lit input bar), the player list, the scoreboard, boss bars (coloured fill with notches), the experience bar and the pop-ups (advancements, system messages, recipes).
+- Chests, inventories and crafting tables: the grey panel is tinted steel blue under the glowing frame.
+- The title screen tells you when an update is waiting ("ZenClient V62 is ready: it installs when you close the game"). The first update check now runs 8 seconds after launch.
+- Joins and server transfers are timed in the game log (search for "[ZenClient]"): the login step, the screens in order, and for every long frame how much was garbage collection and which frame rate cap was active.
+# V60
+- Every menu now shares the neon style: lists (worlds, servers, resource packs, options, key binds, languages) are dark glass with scan lines, glowing separators and a selection bar; text fields light up with a running light when you type in them; check boxes, tabs and scroll bars match (Interface > Styled widgets).
+- The options, advancements, statistics and the other menus you open in a world get the dark backdrop with scan lines, a grid and drifting lights that the pause menu has (Interface > Menu backdrop). Chests, inventories and crafting tables get a glowing frame with brackets and a light running along the top.
+# V59
+- Fixed the pause menu panel, which came out as a solid bright teal slab: it is now dark see-through glass with a thin glowing frame. The same fix is applied to the hotbar and the highlight in inventories.
+# V58
+- The pause menu in the style of ZenClient: the bright sky is tinted dark, scan lines and a bright band sweep down, a grid flows across the floor, lights drift upwards, the edges glow, and a glass panel with lights running along its frame opens behind the buttons (Interface > Pause backdrop).
+# V57
+- ZenClient can update itself. Drop a newer zenclient jar in the update folder (Interface > Update folder, C:\Users\Luffy\ZenClientUpdates by default) and it is installed when you close the game; the old jar is kept in config/zenclient/update/backup. Interface > Auto update turns it off, Check for update looks right now. Dawn only shows its update arrow for mods on Modrinth, so ZenClient shows as Custom there.
+# V56
+- The hotbar in the style of the menus: dark glass, a light that drifts across it, and a selection frame that slides from slot to slot (Interface > Neon hotbar).
+- Inventories and chests: the highlight under the mouse glides from slot to slot with breathing corner brackets, and a scan line draws the screen in when it opens, as it does for the pause menu (Interface > Animated inventory).
+# V55
+- Loading screens: the hold now waits until the game has stopped stuttering (3 seconds at most) before the white flash, instead of a fixed time. Interface > Loading hold is now the least time. The loading and the reveal are timed in the game log (search for "[ZenClient]").
+# V54
+- Loading screens: the animation now keeps playing for a moment (Interface > Loading hold, 1 second by default) after the world is ready, so the world finishes loading behind it. The animation ends in a white flash and the screen closes behind it, so the reveal no longer stutters.
+# V53
+- Back from the earlier version: Aim Assist, Trigger Bot and Anchor Aura (new Combat tab), Auto Sell (new Utility tab), Hole ESP and Tunnel ESP (Render).
+- Trigger Bot uses Z (B is the waypoint key here). Aim Assist uses R, Auto Sell uses V.
+- Practice now hands out a real kit: anchors and glowstone, enchanted netherite armour (Blast or Protection), totems, a sword, obsidian and golden apples. Only those items are taken back, and your own armour is put back when you leave, even if you die in the arena.
+- Safeguards button in the menu footer: one switch for the modules' own limits (Anchor Aura self-damage, Auto Sell kept items and server lock).
+- Info HUD: your height (Y), or X Y Z.
+- Player ESP and Armor HUD: gear icons are drawn without the enchantment shimmer by default (faster), with a Gear range for Player ESP.
+# V52
+- Neon buttons and sliders everywhere in the game's menus: glass panels with cut corners, an edge that lights up, a shine across the button, brackets closing in on hover.
+- Menu transitions: a scan line uncovers each new menu, with a short glitch.
+- The logo of the title screen floats in depth with the mouse, glitches when the mouse is on it, and a click blows it into dots that spring back.
+- Coming out of a loading screen into a world: the warp tunnel bursts open around you in a white flash.
+# V51
+- Menu background: neon glow on the lines, stars in three layers, a comet trail and sparks behind the mouse, the core throws lightning at the cursor when it comes close, and the lines of the floor ripple under the waves.
+- Hold the click on the background to charge a bigger shock wave; a wave on the core overloads it.
+- A holographic HUD in the corners of the menus: clock, readouts and a small radar.
+- Start-up: the screen switches on like an old TV, the logo locks together with a shock wave and a shake, packets of data fly into the energy bar.
+- Loading screens: a wireframe tunnel, colours that split and a shaking view at warp speed (with the speed shown), a click sends a pulse down the tunnel, tips go by.
+# V50
+- New start-up screen: the logo flies together from scattered dots, a boot log types itself, an energy bar fills, over a living cyberspace scene.
+- New menu background (Cyberspace): a neon corridor, a turning wireframe core, data streams and a network of points. It follows the mouse, the points swirl around the cursor, a click sends a shock wave.
+- New loading screens: a warp tunnel steered by the mouse (hold the click to go faster), a progress ring around the map of chunks, in the colours of the portal you take.
+- Interface > Menu background (Cyberspace, Synthwave or your screenshots), Interactive background, Loading animation.
+# V49
+- Server history: the servers you joined, time spent and visits; click to join again (title screen button, or Interface > Server history).
+- Explored map (M): every chunk you have seen, per server and per dimension, with your waypoints. Drag, zoom, Space to come back to you.
+- Discord Presence: shows that you are playing on your Discord profile (needs your own Discord application ID; off by default).
+- Title background: your own screenshots, slowly zooming and fading one into the next (Interface > Title background).
+- New achievement: Cartographer.
+# V48
+- Achievements: 17 ZenClient achievements to unlock, with a toast (Interface > Achievements).
+- Session recap: when you leave a world or a server, what you did (time, distance, blocks, creatures, deaths...).
+- Photo mode (F6): no HUD, filters, vignette, cinema bars, grid, zoom with the wheel, Space to take the photo.
+- Replay: a ghost of you goes through your last seconds again.
+- Two secrets are hidden in the menu...
+# V47
+- Menu music: a synthwave loop on the title screen and the menus (Music volume slider; Interface > Menu music).
+- Sound packs for the interface: Neon, Soft, Retro (8-bit) or Minecraft (Interface > Sound pack).
+# V46
+- Pause menu: the neon logo and a summary of the session (time played, server, position, ping, FPS).
+- Death screen: where you died, with red edges.
+- Connecting screen: the logo, a spinner, the server name and the time spent.
+- Disconnected screen: a button to join the server again, and an optional countdown that joins by itself (Interface > Auto reconnect).
+- The world is blurred behind inventories and chests.
+- Tooltips in the colours of the menu theme.
+# V45
+- ESP Look (Style tab): boxes, corners, see-through filled boxes or a glow; new targets fade in; tracers in a gradient.
+- Cosmetics (only you see them): a trail behind you, an aura at your feet, a halo, a ZenClient cape, your own hit colour.
+- Ambience: northern lights in the night sky, a fade with the name of the dimension, a burst of light when a creature you hit dies.
+- View Model: move and resize the items in your hands.
+- Item Physics: dropped items lie flat on the ground.
+- Smooth zoom, and the mouse wheel zooms further while zoomed.
+# V44
+- HUD editor (Interface > Edit HUD layout): drag each element, resize it with the wheel, right click to put it back.
+- Keystrokes: movement keys, mouse buttons with clicks per second, space bar.
+- Compass strip at the top of the screen, with your waypoints and their distance.
+- Combat HUD: a red arc on the side a hit came from, hit markers with a click.
+- Your own crosshair: shape, colour, size, a gap that opens as you move, attack cooldown.
+- Health bar in place of the hearts, and a red pulse at the edges when your health is low.
+- FPS graph with your speed, and an animated ZenClient logo.
+- Module list: names slide in and out, optional rainbow.
+- Notifications with an icon, a time bar, and cards that glide into place.
+- Optional squared pixel font for the HUD (Interface > HUD font).
+# V43
+- Animated menu: opens with a zoom and a glitch, cards come in one after another, springy switches with sparks.
+- Light that follows the mouse along the cards' edges, and a neon pointer.
+- RGB theme that cycles through colours (THEME button).
+- Interface sounds and module switch sounds.
+- Favourites: a star on each card and a Favourites tab.
+- Profiles (PvP, Mining, Building, Exploring...) and share codes to copy and paste.
+- Quick search bar in game: Ctrl+Space.
+- Key combinations with Ctrl, Shift or Alt (Ctrl+H...).
+- Drag a card to move it, and a compact list view.
+- A guided tour of the menu the first time it opens.
+# V42
+- Animated start-up screen: the neon logo writes itself, with a progress bar.
+- A start-up chime when the title screen shows.
+- Redesigned title screen: striped sun, scrolling neon grid, stars.
+- Seasonal touches: snow in winter, embers at Halloween, fireflies in summer.
+- A greeting for the time of day and a rotating tip under the logo.
+- A button to join the last server again from the title screen.
+- This "What's new" screen after each update.
+- A new Style tab with the Interface module to set or switch all of this off.
+# V41
+- ALL OFF button at the top of the menu, and RESTORE to switch the same modules back on.
+# V40
+- Lag Meter: the server's TPS in Info HUD, a warning when it lags or stops answering.
+# V39
+- X-Ray, Cave Finder, New Chunks, Logout Spots, Radar, Chest Memory, No Render, Freelook, Zoom, Light Overlay, Armor HUD and Pearl Tracker.
+# V38
+- Entity ESP, Item ESP and Fullbright.

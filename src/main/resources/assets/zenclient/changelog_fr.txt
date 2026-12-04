@@ -1,0 +1,559 @@
+# V156
+- Corrigé : le jeu plantait à l'ouverture du menu pause (Échap) depuis la V153. La confirmation de déconnexion de Combat Tag passe par un événement d'écran Fabric au lieu du mixin fautif.
+
+# V156
+- Stasis Chamber (Utilitaire) : retient tes chambres de stase à perle par serveur, les marque dans le monde (boîte cyan), et libère la plus proche avec « Libérer la plus proche » quand tu t'en approches. « Ajouter ici » enregistre la trappe visée. Ne déclenche qu'une chambre à côté de laquelle tu te trouves (en tirer une de loin demande de la redstone ou un second compte).
+- Bedrock Breaker (Utilitaire) : casse la bedrock visée avec la méthode du piston - poser un piston contre elle, l'alimenter avec un bloc de redstone, miner l'endroit - en ayant un piston, un bloc de redstone et une pioche en netherite/diamant dans la barre. Survie uniquement, visible par le serveur. Honnête : casser la bedrock est un exploit dépendant de la version et du serveur ; sur un serveur corrigé, ça ne fait rien. Désactivé après un relancement.
+- Dupe (Utilitaire) : shift-clique rapidement le slot de conteneur survolé, pour exploiter un serveur dont la gestion des objets se désynchronise. Honnête : il n'existe pas de dupe client universel - presque tous sont des bugs serveur corrigés, donc ça n'agit que là où le bug existe. Avec les Sécurités, n'agit que sur le serveur nommé dans son champ « Server ». Désactivé après un relancement.
+
+# V155
+- La carte explorée affiche maintenant les trouvailles de Chunk Memory : chaque coffre/shulker (violet), tonneau/ender chest, spawner, minerai et marqueur de base retenu apparaît en point coloré sur la carte (M), un par chunk (la meilleure trouvaille), dans la dimension courante. Survole une autoroute avec Chunk Memory activé, ouvre la carte, et les bases croisées y sont pointées.
+
+# V154
+- Chunk Memory (Rendu) : retient chaque coffre, shulker, spawner, minerai et marqueur de base de chaque chunk que le serveur t'envoie, enregistré par serveur, et continue de les marquer après le déchargement du chunk. Survole une autoroute 2b2t / 6b6t avec ça activé et il construit une carte durable des bases et stashs croisés. La vérité sur « demander plus de paquets » : le serveur n'envoie jamais plus qu'il n'envoie, mais rien de ce qu'il envoie n'a à être jeté quand un chunk quitte la distance de rendu. Là où la Sonde de révélation ne garde que ce que le serveur *révèle* de la fausse pierre, celui-ci garde tout ce qu'il a envoyé de notable. Réglages de portée, non-chargés seulement, rangements seulement, et un Oubli par serveur.
+- Reveal Ping (Rendu) : pousse activement le serveur à révéler les blocs cachés par l'anti-xray. Beaucoup de moteurs anti-xray de Paper envoient de la pierre ordinaire tant que le client n'interagit pas près d'un endroit ; ceci envoie un début de minage puis un arrêt immédiat (rien n'est cassé), à débit limité pour rester dans le budget de paquets du serveur, et la Sonde de révélation / Mémoire des chunks marquent ce qui apparaît. Limites honnêtes : c'est visible par le serveur et le minage/arrêt rapide est exactement ce que surveillent les anti-triches, donc garde le débit bas ; c'est en survie uniquement et ne révèle rien sur un serveur sans anti-xray (le 2b2t classique). Désactivé par défaut après un relancement.
+
+# V153
+- Old Chunks (Rendu) : marque les chunks générés avant 1.17/1.18 sur les mondes mis à jour au fil des ans (les vieilles zones cachent les vieilles bases). Lit l'ancien sol de bedrock à Y 0, un sous-sol vide ou, quand la mise à jour a reconstruit le sous-sol, la jointure : de la pierre pure juste au-dessus de Y 5 là où un chunk récent mélange toujours de la deepslate. Aussi : pas de cuivre / géodes / spéléothèmes / tuf. Les chunks de 1.17 sont en jaune. Un monde neuf n'affiche (presque) rien.
+- Map Wall Finder (Rendu) : groupes de cadres contenant des cartes ou des objets (murs de map art, vitrines), encadrés et étiquetés.
+- Trail Finder (Rendu) : routes de glace, autoroutes du Nether, lignes de torches, chemins et rails hors villages / mines, ponts ; tracés en lignes avec une flèche là où ils quittent les chunks chargés, étiquetés « Ice road, 140 m, heading N ».
+- Portal Math (HUD) : étiquettes sur les portails du Nether avec les coordonnées correspondantes dans l'autre dimension, et ta position convertie.
+- Danger HUD (HUD) : la force du pire cristal ou ancre chargée près de toi en ce moment, face à ta vie et tes totems ; rouge quand ça ferait sauter un totem ou te tuerait.
+- Combat Tag (Combat) : un minuteur après avoir frappé ou été frappé par un joueur ; pendant ce temps, Déconnexion dans le menu pause demande d'abord.
+- Kill Effects (Style) : éclair (inoffensif, toi seul le vois), particules ou carillon sur tes kills.
+- Chest Steal (Utilitaire) : boutons Prendre / Vider sur coffres, tonneaux, shulkers et entonnoirs, plus des touches dans Contrôles. Avec les Sécurités, laisse les menus de serveur (conteneurs renommés) tranquilles.
+- Chat Waypoints (Utilitaire) : les coordonnées postées dans le chat ont une ligne cliquable [Ajouter un waypoint] ; /zen waypoint at <x> <y> <z> [nom].
+- Mending Reminder (Utilitaire) : prévient quand ton équipement porté ou ce que tu tiens est presque cassé, et dit s'il a Raccommodage.
+- NameProtect devient un mode streamer : « Cacher les coordonnées » (F3, Info HUD, chat) et « Cacher l'adresse du serveur ».
+- /zen selftest : vérifie modules, réglages, traductions, ciblage et configs de kits sans rien faire en jeu, et affiche PASS / FAIL.
+# V152
+- Anti Bot (Combat) : un filtre que tous les modules de combat respectent. Ignore par défaut les joueurs absents de la liste des joueurs ; « Pseudo invalide », « No ping » et « Équipes » (même couleur de pseudo ou même armure teinte que toi) en option. « Vérifier » liste qui est filtré près de toi et pourquoi ; /zen why le dit aussi. Éteint tant que tu ne l'allumes pas.
+- Macro d'ancre, Touche perle et Visée de perle (Combat), chacun avec sa touche dans Contrôles et /zen anchor, /zen pearl, /zen pearlaim. Macro d'ancre : pose, charge et fait exploser une ancre sur le bloc visé (refuse dans le Nether, et à moins de 2,5 blocs de toi avec les Sécurités). Touche perle : lance une perle de la barre et revient. Visée de perle : tourne vraiment ta tête vers l'angle qui fait tomber ta perle aux pieds de l'ennemi (ou un bloc devant avec « Atterrir à côté »), puis lance.
+- Dive Bomb (Combat) : en planant, te tourne vers un ennemi en dessous / devant, tire des fusées de loin et frappe à la masse à portée.
+- Auto Clicker (Combat) : une cadence fixe tant que tu tiens l'attaque ; « Coups chargés » attend un coup plein. Aucun aléatoire.
+- Target HUD (HUD) : qui tu combats : tête, pseudo, barre de vie et d'absorption, distance, équipement, totems sautés. Item Counter (HUD) : totems, cristaux, perles, pommes dorées, potions de Soin jetables, obsidienne, fioles d'XP. Les deux se déplacent avec /zen hud. Info HUD : nouvelle « Vitesse » (blocs par seconde).
+- Fast Place (Utilitaire) : délai de clic droit plus court avec les blocs. Eagle (Mouvement) : s'accroupit pour toi au bord des blocs quand tu bridges en reculant. GG Anywhere (Utilitaire) : dit gg à la fin d'une partie sur n'importe quel serveur (déclencheurs au choix, 30 s entre deux).
+- Blocage à l'épée : nouveaux coups Tourbillon, Taille, Poussée, Doux et une « Vitesse du coup » visuelle. View Model : Rotation X / Y / Z et « Main principale seulement ».
+# V151
+- Détecteur d'activité (Rendu) : signale les endroits sous terre où la lumière ou la redstone change en ce moment : une torche posée ou cassée, une base éclairée ouverte, une horloge ou une porte qui change. Il garde la lumière de blocs envoyée par le serveur pour chaque chunk sous « Hauteur max » (Y 0) et compare chaque mise à jour de lumière avec elle ; les composants de redstone qui changent viennent des mises à jour de blocs. Ignore la lave, le minerai de redstone allumé par des mobs, l'améthyste, les chunks où tu es passé, les changements près de toi et les premières secondes d'un chunk. Marques, étiquettes, alertes et une cloche. Lit seulement ce que le serveur t'envoie déjà. Activé dans la config Base Hunt.
+- Sus Chunks, nouvelles règles « Fermes » : algues coupées à plat sous la surface (10+ colonnes d'algues qui finissent à la même hauteur, au moins la moitié des algues du chunk), 30+ lianes d'affilée qui ne pendent pas d'un arbre ni le long d'un tronc (les lianes ne poussent vers le bas que près des joueurs), bambou empilé à plus de 16 (la pousse et la poudre d'os s'arrêtent à 16). Apprises par serveur comme les autres.
+- Wagonnet auto (Combat) : un rail sous l'ennemi, un wagonnet de TNT dessus, une flèche Flamme dedans ; avec une touche dans Contrôles (« Combo wagonnet ») ou /zen cart. Ta tête tourne vraiment pour tirer. Refuse à moins de 3 blocs de toi avec les Sécurités.
+- Frappe post-totem (Combat, kits Sword / SMP) : juste après qu'un ennemi a sauté un totem, place un coup chargé à fond avec ta meilleure épée ou hache à l'instant où son immunité aux dégâts se termine.
+- Toile d'étourdissement (Combat, kit UHC) : une toile sous l'ennemi juste après que ta hache désactive son bouclier (ou après un coup de masse).
+- Recharge de potions (Combat, kit SMP) : entre les combats, met les potions jetables dans les slots vides de la barre, Soin d'abord, puis Force / Vitesse / Résistance au feu.
+- Totem au survol (Combat, kits Crystal / Mace / SMP) : dans ton inventaire, survoler un totem le met dans ta seconde main (et un slot de barre si tu en choisis un).
+- NameProtect (Rendu) : cache ton pseudo (et ceux que tu listes) partout sur ton écran : chat, liste des joueurs, scoreboard, pseudos. Seulement sur ton écran.
+- Cercles de saut, Halo de cible (vague / anneau / pulsation autour de qui tu combats) et Blocage à l'épée (la pose de blocage 1.8 quand tu maintiens le clic droit avec une épée, plus les coups Glissé / Estoc), dans Style.
+- Nouveau style de menu « Verre liquide » (Thème > Style d'interface) : un panneau givré transparent sur le monde flouté, avec un bord brillant, de la lumière en haut du verre et des reflets lents.
+- Kits mis à jour (version de kit 10) avec les nouvelles techs.
+# V150
+- Nouvelle config « Base Hunt » (liste des configs, /zen config load Base Hunt, ou le préréglage Chasse aux bases du menu, qui la charge maintenant en entier). Seulement les détecteurs qui mènent aux bases : Base Finder (score min 30, alertes + étiquettes), Sus Chunks (alertes, sans étiquettes), Stash Finder (6+ conteneurs, sans aperçus), Raid Check, Spawner Finder, Portal ESP, Player ESP (noms + vie, sans icônes d'équipement, étiquettes plus petites), Logout Spots, Player Tracker. Storage ESP seulement à 48 blocs ; boîtes en coins ; traceurs seulement vers les stashs, joueurs et déconnexions ; waypoints sans faisceaux. Petit HUD : coordonnées et ping en haut, un radar de 80 px en haut à gauche, 3 pop-ups max en bas à droite, Elytra HUD, Explored Map (M). Éteint ce qui encombre l'écran : ESP d'entités / d'objets, Block Search, X-Ray, Sound Detector, Structure Detector, Leak Finder, New Chunks, Breadcrumbs, Chunk Borders, HUD de combat, Module List, Keystrokes, etc. Les modules de combat ne sont pas touchés.
+
+# V149
+- Cristaux insensés (Combat) : crystal PvP manuel à pleine vitesse, tout sur ton viseur (aucun mouvement de tête). Optimiseur : un cristal que tu frappes disparaît tout de suite de ton écran, le suivant se pose aussitôt sur le même bloc. Délai de pose 0 : un cristal à chaque tick en maintenant clic droit (vanilla attend 4). Cassage auto : frappe un cristal sous ton viseur au tick où il apparaît. Pose auto : pose un cristal sur l'obsidienne / la bedrock que tu regardes quand tu tiens des cristaux. Le cassage auto ignore les cristaux qui te feraient plus que Max dégâts sur soi ou te laisseraient sous PV min (Sécurités). Seulement en combat par défaut.
+
+# V148
+- Bots et serveurs à équipe commune : une équipe du scoreboard qui autorise le friendly fire ne compte plus comme « ton équipe ». Les serveurs d'entraînement et de bots mettent tout le monde dans une seule équipe pour la couleur des pseudos, ce qui faisait ignorer les bots par tous les modules de combat. Nouveau /zen why : pour chaque joueur à moins de 16 blocs, dit si les modules de combat peuvent le cibler, et sinon pourquoi.
+- De vraies techs nommées, au moins 5 dans chaque config de kit (les kits se mettent à jour en version 9 sauf si tu les as réenregistrés) :
+  - Lunge instantané (Spear Mace) : passe à ta lance Lunge, frappe et revient dans le même tick : la ruée avec ta masse déjà en main. Auto (ennemi de 4 à 9 blocs devant, à ~15 degrés, au sol), une touche « Lunge instantané » dans Contrôles et /zen lunge. Demande de la nourriture, comme le lunge vanilla. Dans le kit Spear Mace, c'est lui qui fait la ruée à la place d'Auto Mace.
+  - Drain de lave (UHC, remplace Auto Lava dans le kit) : verse de la lave aux pieds de l'ennemi et la reprend 2 ticks plus tard : il prend feu, aucune lave ne reste et ton seau est de nouveau plein.
+  - Clutch toile (UHC) : sur une grande chute, pose une toile au sol sous toi juste avant l'atterrissage (annule les dégâts de chute). Laisse faire MLG Water quand il est actif et que tu as de l'eau.
+  - Double Pop (Crystal) : dès que le totem d'un ennemi saute, le combo Hit Crystal part sur lui, avant que son totem suivant soit en main. Marche même avec Hit Crystal éteint.
+  - Ancre sûre (Crystal) : pose un bloc de glowstone de ton côté d'une ancre chargée pour que l'explosion ne t'atteigne pas ; Anchor Aura l'attend avant de faire exploser.
+  - Double main (Crystal, SMP) : bas avec un ennemi proche, tient aussi un totem en main principale, pour que deux explosions de suite ne te tuent pas ; revient à ton arme une fois hors de danger.
+# V147
+- Techniques UHC, dans le kit UHC :
+  - Visée à l'arc : pendant que tu bandes ton arc, amène ta visée sur l'ennemi le plus proche de ton viseur, avec la vraie chute de la flèche (frottement et gravité, simulés tick par tick) et son mouvement, puis tire à pleine charge une fois sur la cible (Tir auto). Seulement pendant que tu bandes, seulement dans Max angle autour de ta visée.
+  - Arbalète auto : une arbalète chargée tire dès qu'un ennemi est dans ton viseur entre 4 et 25 blocs, puis retour à ton arme ; la recharge quand personne n'est à moins de 10 blocs.
+  - Bouclier auto : lève le bouclier de ta seconde main quand la trajectoire d'une flèche passe par toi, le baisse quand plus rien n'arrive. Pas pendant que tu bandes un arc ou manges.
+  - Lave auto : verse ton seau de lave aux pieds de l'ennemi le plus proche et la reprend une seconde après (la tête tourne pour les deux). Jamais à moins de 2 blocs de toi, pas sur Résistance au feu.
+  - Coupe-toile : pris dans une toile d'araignée, prend des cisailles ou ton épée, la coupe et revient à ton arme.
+
+# V146
+- Techniques Sword et SMP, dans ces configs de kit :
+  - Jump reset : saute à l'instant où tu prends un coup (avec un ennemi proche), ce qui annule l'essentiel du recul pour rester à portée de riposte. Réglage Chance.
+  - S-tap : tient la touche reculer quelques ticks juste après ton coup : tu t'arrêtes, gardes ta distance pendant que ton coup se recharge, et sa riposte tombe court.
+  - Strafe auto : quand tu marches vers un ennemi devant toi, tient gauche ou droite et change de côté toutes les ~12 ticks, pour que sa visée doive te poursuivre ; tes propres touches de côté passent toujours avant.
+  - Fuite à la perle (SMP) : plus de totems et presque mort avec un ennemi sur toi, lance une perle à l'opposé (la tête tourne pour le lancer, puis revient un tick après).
+- Ceux de mouvement appuient sur tes propres touches de mouvement puis les relâchent selon ce que font tes doigts.
+
+# V145
+- Pearl catch et Pearl catch en diagonale (Mace, Spear Mace) : lance une perle de l'Ender, puis propulse-toi derrière elle avec une charge de vent pour voler dans ta propre perle (une perle peut toucher son lanceur une fois sortie de sa hitbox) : elle te téléporte en gardant la vitesse de la charge de vent.
+  - Pearl catch : perle vers le haut, charge de vent à tes pieds : énorme hauteur pour un écrasement à la masse.
+  - Pearl catch en diagonale : perle vers l'avant en biais (réglage Angle) là où tu regardes, charge de vent juste derrière toi : tu files le long de la trajectoire de la perle et combles la distance.
+  - Lance-les avec leurs touches dans Commandes (« Pearl catch », « Pearl catch en diagonale », sans touche au départ) ou /zen catch [diagonal]. Auto (activé dans les kits Mace) les fait tout seul : la droite quand un ennemi est au corps à corps, la diagonale quand un ennemi est de 8 à 20 blocs devant toi. Ta tête tourne vraiment pour les deux lancers puis revient.
+
+# V144
+- D'autres techniques, dans les configs de kit :
+  - Breach swap (Mace, Spear Mace) : ton coup d'épée part avec ta masse Percée échangée dans le même tick. En 1.21.11 le serveur ne remet à jour tes dégâts d'attaque qu'au tick suivant, donc le coup fait les dégâts de l'épée avec la Percée de la masse (et son bonus de chute) en plus ; au tick suivant tu as de nouveau l'épée. Seulement les coups d'épée : la hache (boucliers) et la masse ne sont pas touchées.
+  - Atterrissage au vent (Mace, Spear Mace) : une charge de vent au sol juste avant d'atterrir d'une grosse chute ; la rafale annule les dégâts de chute. S'efface quand il y a quelqu'un à écraser en dessous.
+  - Fuite au vent (Mace, Spear Mace) : bas avec un ennemi sur toi, un saut et une charge de vent à tes pieds te propulsent hors de portée.
+  - Coup de lance (Spear Mace) : les ennemis sur ta ligne juste hors de portée d'épée mais à portée de lance prennent un coup de lance (avec sa Fente), puis retour à ton arme.
+  - Bouche-trou (Crystal) : bouche à l'obsidienne les trous sûrs à côté de l'ennemi avant qu'il s'y cache.
+  - City auto (Crystal) : un ennemi dans un trou ou un surround voit un mur d'obsidienne miné à la pioche et un cristal posé dans la brèche contre ses jambes ; les brèches qui te feraient plus de dégâts que Max self damage sont ignorées.
+
+# V143
+- Des techniques de PvP en modules, ajoutées aux configs de kit :
+  - Hit crystal (Crystal) : juste après ton coup sur un joueur, un cristal est posé à ses pieds et explose (obsidienne d'abord si besoin), puis retour à ton arme. Il ne suit que tes propres coups et ignore les endroits qui te feraient plus de dégâts que Max self damage. Le kit Crystal l'utilise à la place de Crystal Aura (active Crystal Aura toi-même pour des cristaux entièrement automatiques).
+  - Surround (Crystal) : obsidienne sur les quatre côtés de tes pieds quand tu t'arrêtes pour combattre avec un ennemi proche, remise après une explosion.
+  - Reset de sprint (Sword, SMP, UHC, Mace, Spear Mace) : le W-tap : resprinte juste après chaque coup pour que chaque coup garde le recul du sprint.
+  - Saut critique (Sword, SMP, UHC) : saute quand un ennemi est à portée et que ton coup est presque chargé, pour frapper en retombant avec un critique. Le nouveau « Critiques seulement » de Trigger Bot attend cette chute (activé dans ces kits).
+  - Canne auto (UHC) : lance ta canne sur l'ennemi que tu regardes quand il est entre 3,5 et 8 blocs, la ramène, et revient à ton épée.
+
+# V142
+- Toutes les configs de kit combattent aussi les mobs : Aim Assist, Trigger Bot, Crystal Aura, Anchor Aura, Auto Mace et Toile auto ont Mobs activé dans les six kits.
+- « Mobs » veut maintenant dire monstres hostiles seulement (zombies, squelettes, creepers, araignées, slimes, endermen, piglins, le mannequin d'entraînement...) : animaux, villageois, golems de fer et animaux apprivoisés ne sont jamais visés, dans tous les modules de combat. Avant, c'était n'importe quel mob : l'activer pouvait frapper un villageois ou ton propre loup.
+- Toile auto a un réglage Mobs ; XP auto et Potions auto considèrent un monstre proche comme une menace (pas de fioles ni de potion bue avec un zombie sur toi).
+- Brise-bouclier reste réservé aux joueurs : les mobs ne lèvent jamais de bouclier.
+- Les fichiers de kit que tu n'as pas écrasés se mettent à jour tout seuls.
+
+# V141
+- Donneur de kit (Entraînement) : te donne un kit complet rangé comme le vrai (arme en premier, totem dans la seconde main, armure portée, le reste dans la barre et l'inventaire) : Sword, Crystal, Mace, Spear Mace, SMP ou UHC. Choisis le kit et appuie sur Donner le kit, ou tape /zen kit SMP. Marche en solo (triches activées ou non) et sur les serveurs où tu es op. Vide ton inventaire d'abord et charge la config de kit correspondante (deux réglages).
+  - Sword : armure en diamant Protection III, épée en diamant Tranchant III.
+  - Crystal : netherite (jambières Protection contre les explosions), épée Tranchant V, cristaux, obsidienne, ancres, glowstone, 64 pommes, perles, XP, 8 totems, pioche.
+  - Mace : netherite, épée, masse Densité V + Rafale, masse Percée IV, hache, bouclier, charges de vent, pommes, perles, totems. Spear Mace : une lance en netherite Fente III à la place de la masse Percée.
+  - SMP : netherite, épée, hache, bouclier, 32 pommes, perles, potions jetables de Soin II, Force II, Vitesse II et Résistance au feu, XP, totems.
+  - UHC : armure en diamant Protection II, épée, hache, arc Puissance III, arbalète, flèches, 12 pommes, toiles, seaux d'eau et de lave, blocs, bouclier, pioche, nourriture.
+
+# V140
+- Les modules de kit, réglés pour de vrais combats :
+  - Brise-bouclier frappe tout de suite (en 1.21.11 n'importe quel coup de hache désactive un bouclier, chargé ou non ; avant il attendait une seconde et le bouclier était déjà remonté), seulement si le bouclier est face à toi (de dos ton épée passe déjà), et revient à ton arme dans le même tick.
+  - MLG eau mesure la hauteur exacte sous toi et pose dès que le sol est à portée du seau (environ 2,9 blocs sous tes pieds), donc les chutes rapides ne ratent plus la fenêtre ; il reprend l'eau une fois que tu as atterri dedans, et met un seau d'eau dans ta barre dès le début de la chute.
+  - Potions auto lance depuis le sol (en plein saut la potion éclate loin sous toi), jamais pendant que tu manges, lance deux potions de soin quand tu vas mourir (Double sous) et boit les potions de bonus quand personne n'est proche (Boire les bonus).
+  - Toile auto vise là où l'ennemi sera au tick suivant, seulement s'il fonce vers toi ou est immobile à portée, et jamais quelqu'un déjà dans une toile.
+  - XP auto attend un moment calme (personne près, pas de coup reçu), lance jusqu'à 5 fioles par tick, et laisse les mains au soin quand tu es bas.
+  - Tous vont chercher leur objet dans l'inventaire quand la barre est vide, et agissent chacun leur tour : un seul par tick, l'eau d'abord, puis le soin, pour ne jamais se disputer ta main ni couper une pomme dorée.
+- Configs de kits mises à jour pour ces réglages (les fichiers de kit que tu n'as pas écrasés se mettent à jour tout seuls).
+
+# V139
+- Kit auto (Utilitaire) : voit quel kit PvP est dans ton inventaire et charge sa config tout seul. Une masse donne Mace (Spear Mace avec une lance), des cristaux ou des ancres donnent Crystal, toiles/eau/arcs sans totem donnent UHC, des potions ou des totems avec bouclier ou hache donnent SMP, et une épée seule avec l'armure donne Sword. Il attend de voir le même kit deux fois, à une seconde d'écart, et un inventaire de lobby ou vide garde la config actuelle. Dit dans le chat ce qu'il a chargé (réglage Annoncer).
+
+# V138
+- Configs de kits, prêtes dans Configs (ou /zen config load "Kit SMP") : Kit Sword, Kit Crystal, Kit Mace, Kit Spear Mace, Kit SMP et Kit UHC. Chacune n'allume que les modules qui vont avec les objets de ce kit, réglés pour lui, et éteint tous les autres modules de combat :
+  - Sword : Aim Assist (léger) et Trigger Bot à pleine charge. Pas de totems, rien d'autre.
+  - Crystal : Auto Totem, Crystal Aura, Anchor Aura, Auto Armor (Blast), Auto Eat, Hole ESP, Pearl Tracker, XP auto.
+  - Mace / Spear Mace : Auto Mace (élan de lance en Spear Mace), Auto Totem, Auto Eat, Brise-bouclier, Trajectoires, Pearl Tracker, Aim Assist léger.
+  - SMP : Auto Totem, Auto Armor (Protection), Auto Eat, Potions auto, Brise-bouclier, XP auto, Aim Assist, Trigger Bot, Pearl Tracker, Trajectoires.
+  - UHC : Auto Eat (pommes plus tôt : pas de régénération naturelle), MLG eau, Toile auto, Brise-bouclier, Auto Armor, Aim Assist, Trigger Bot, Trajectoires (arc).
+  - Toutes : Combat HUD et Combat Cooldowns.
+- Nouveaux modules de combat pour ces kits :
+  - Potions auto (SMP) : potion de soin quand tu es bas, relance Force, Vitesse et Résistance au feu quand elles s'arrêtent.
+  - Brise-bouclier (SMP, UHC, Mace) : quand le joueur visé bloque, prend ta hache et frappe (bouclier désactivé 5 s), puis revient à ton arme.
+  - XP auto (SMP, Crystal) : répare l'armure Raccommodage avec des fioles d'XP quand elle est usée et que personne n'est proche.
+  - MLG eau (UHC) : seau d'eau juste avant d'atterrir d'une grosse chute, repris après ; peut éteindre le feu.
+  - Toile auto (UHC) : une toile d'araignée aux pieds de l'ennemi le plus proche quand il est à portée.
+  - Ceux qui lancent regardent vraiment en bas un tick (comme les charges de vent d'Auto Mace) ; rien ne cache tout ça, et les anticheats détectent le combat automatisé.
+
+# V137
+- Koan (Utilitaire) : l'assistant IA de ZenClient, tiré d'ARCHI de Prismatica. Appuie sur ; (change-la dans Commandes : « Demander à Koan »), ou tape /zen ask <question>, et il répond dans une bulle en haut de l'écran et le dit à voix haute.
+  - Il passe par le même hub Prismatica qu'ARCHI (même protocole, prismatica-hub/2), donc la clé Gemini ou l'Ollama de ton hub sert aux deux. L'adresse du hub suit le réglage de Prismatica, sauf si tu en mets une dans Koan.
+  - Il connaît ta situation : où tu es, ta vie, ton équipement, les joueurs autour, les modules ZenClient actifs, et la partie de Bed Wars en cours.
+  - Réglages : Nom (appelle-le comme tu veux), Hub, Voix, Copier dans le chat.
+  - La question et ce rapport vont à ton hub, puis à Google quand le hub utilise Gemini.
+
+# V136
+- Pont auto (onglet Bed Wars) : pose des blocs sous toi quand tu marches dans le vide, tu fais un pont rien qu'en marchant ; maintiens saut sans bouger pour monter en tour. Prend une pile de blocs de ta barre (jamais de TNT, de lit ni de sable/gravier), jusqu'à 3 blocs par tick, option « seulement accroupi ». Il ne tourne pas ta tête et ne cache rien : les anticheats le détectent.
+
+# V135
+- Nouvel onglet Bed Wars avec 23 modules. Ils lisent le tableau latéral et le chat (prévu pour le Bed Wars façon Hypixel, marche sur la plupart des copies), et leurs panneaux ne s'affichent qu'en partie (et dans l'éditeur de HUD) :
+  - Voir : ESP des lits (chaque lit dans la couleur de son équipe, le tien marqué), ESP des équipes, ESP des générateurs (niveau + secondes avant le prochain drop), ESP des ressources (fer/or/diamants/émeraudes au sol), Détecteur d'invisibles.
+  - Alertes : boule de feu (celles qui foncent sur toi), TNT (temps de mèche), alarme du lit (ennemi près de ton lit), vide, blocs bas.
+  - Panneaux : Compteur de ressources, Calculateur de boutique (ce que tu peux acheter), Minuteurs des générateurs, État des équipes (lits et joueurs restants), Équipement ennemi (armure + arme), Défense du lit (ce qui couvre ton lit, côtés ouverts), Suivi des améliorations, Suivi des kills (kills, finaux, lits, K/D), Chrono de partie.
+  - Aides : Aide au pont (impossible de tomber du bord en construisant), Recharge de la barre (la laine se recharge toute seule), Chrono de réapparition, GG auto.
+
+# V134
+- Sécurité anti-crash : si un module a une erreur (tick, HUD, ESP, dessin dans le monde, allumage ou extinction), il s'éteint tout seul et le dit dans le chat, au lieu de faire planter le jeu. Les détails vont dans le journal du jeu.
+- Nouvelle catégorie Mouvement : Fly (déplacé depuis Utilitaire), Sprint auto, Marche, Marche sûre et Boost d'élytres. Marche et Fly sont détectés par les anticheats ; rien ne les cache.
+- Commandes : /zen toggle|on|off <module>, /zen bind <touche> <module>, /zen unbind <module>, /zen list [on], /zen config list|load|save <nom>, /zen code copy|paste, /zen waypoint [nom], /zen hud, /zen menu, /zen update, /zen help. Les noms de modules se complètent.
+- Page Configs : boutons Copier le code / Coller un code pour partager toute ta config avec un ami en un collage.
+- Favoris et Récents : une étoile sur chaque carte de module, et les puces Favoris (toutes catégories) et Récents (changés cette session) à côté de Tous / Actifs.
+- Éditeur de HUD : les éléments s'aimantent aux bords, au centre et entre eux avec des lignes guides (Maj pour placer librement), les flèches ajustent l'élément choisi, + / - la taille, R le réinitialise, Tout réinitialiser. Ouvre-le dans Réglages > Disposition du HUD ou avec /zen hud.
+- Mises à jour : le menu affiche « V… prête » quand un jar plus récent attend, et Réglages a Mise à jour auto et Vérifier.
+- Le code du menu est découpé en UiStyle, MenuBase, StyledMenu et ClickGuiScreen (aucun changement visible).
+
+# V133
+- 8 styles d'interface signature (Thème > Style de l'interface, 26 au total), chacun avec son astuce :
+  - Orbite : les catégories sur un anneau qui tourne celle que tu choisis vers le haut, autour d'un cœur qui respire.
+  - Paquet : chaque carte de module est une petite pile, et celle sous la souris se soulève.
+  - Pouls : chaque module actif affiche un battement de cœur en direct sur sa carte.
+  - Préréglages : les boutons PvP, Minage, Chasse aux bases et Farm AFK chargent tout un ensemble de modules, allumés l'un après l'autre en vague.
+  - Projecteur : les cartes penchent vers la souris, avec une lumière et un bord lumineux qui suivent le curseur.
+  - Aperçu en direct : dans Rendu, une petite scène montre ce que dessinent Storage ESP, Player ESP, Tracers, Hole ESP et Trajectories ; clique dessus pour les allumer.
+  - Île : le menu sort d'une pastille en haut, et la pastille montre ce que tu viens de changer.
+  - Focus : un module à la fois, en grand, avec ses réglages ; choisis-le à gauche ou glisse au suivant avec les flèches.
+
+# V132
+- 6 styles d'interface tout en douceur (Thème > Style de l'interface, 18 au total) :
+  - Velours : verre indigo avec des lumières violettes et roses qui dérivent derrière, interrupteurs violet-rose.
+  - Halo : une carte de verre flottante avec deux lumières qui tournent autour, les catégories dans une barre d'onglets avec une pastille de verre qui glisse, les modules en cartes sur deux colonnes.
+  - Soie : verre fumé sur une lumière rose, pêche et lavande qui dérive, un grand titre en italique et des interrupteurs fins.
+  - Givre : verre givré avec un reflet qui balaie le panneau, une barre d'icônes et des cartes sur trois colonnes.
+  - Obsidienne : presque noir avec du doré champagne, un reflet doré qui fait le tour du bord et des interrupteurs dorés.
+  - Lumen : bleu-vert sombre, les catégories dans une barre d'onglets avec un soulignement lumineux, et les modules actifs qui brillent par en dessous.
+
+# V131
+- 7 styles d'interface en plus (Thème > Style de l'interface, 12 au total) :
+  - Nébuleuse : violet profond avec une lumière rose et bleue et des étoiles qui scintillent.
+  - Sakura : un thème clair rose pâle.
+  - Forêt : vert sombre avec une lumière dorée.
+  - Océan : bleu nuit et turquoise, avec une lumière qui dérive lentement.
+  - Mono : noir et blanc pur, coins nets.
+  - Synthwave : rose néon sur violet, une lueur de coucher de soleil, une grille néon qui défile et des titres rétro à chasse fixe.
+  - Cramoisi : noir et rouge sang.
+
+# V130
+- Thème > Style de l'interface : choisis tout le look du menu.
+  - Zen : le menu en verre bleu nuit.
+  - Verre aurore : verre dépoli sur des lumières colorées, une fine barre d'icônes, les modules en cartes sur trois colonnes.
+  - Terminal : police à chasse fixe (JetBrains Mono), vert sur noir, lignes de balayage, interrupteurs [ ON ] / [OFF ].
+  - Jour : un menu clair et blanc.
+  - Braise : couleurs ambre et lie-de-vin, grands titres et noms de modules en italique à empattements.
+  Chaque style passe à sa propre couleur d'accent (tu peux toujours en choisir une autre dans Couleur d'accent).
+
+# V129
+- Les animations et les sons du menu remarchent quand le module Interface est désactivé : ils suivent directement Réglages > Animations du menu / Sons de l'interface / Sons d'activation.
+- TOUT OFF n'éteint plus Interface (le look et les animations du menu).
+
+# V128
+- Le menu ignore la taille réglée dans l'ancien menu (souvent très réduite), qui le forçait dans son mode le moins détaillé et le rendait flou ; il a maintenant sa propre taille (Réglages > Taille du menu, Normal par défaut) et utilise son mode 2x le plus net sur les écrans 1440p.
+
+# V127
+- Les mots en italique bleu du menu (« Rendu », « Client »...) utilisent une vraie italique à empattements (Cormorant Bold Italic) au lieu d'une copie penchée de Playfair, que le moteur de polices de Minecraft dessinait de façon irrégulière.
+
+# V126
+- Les icônes du menu sont maintenant des icônes vectorielles lisses (les mêmes formes que la maquette), dessinées avec anticrénelage à la taille exacte en pixels de ton écran au lieu de traits pixelisés.
+- Deux niveaux de netteté en plus (1,25x et 1,75x), pour coller plus souvent à la densité de ton écran (ex. mise à l'échelle Windows 150 %).
+- Le menu affiche le curseur normal au lieu du pointeur néon en pixel art.
+
+# V125
+- À la première ouverture du menu, une ligne dans le journal du jeu donne la vraie résolution de la fenêtre et du rendu, l'échelle de l'interface et si les polices du menu sont chargées (pour trouver pourquoi il peut paraître pixelisé sur certains écrans).
+
+# V124
+- Corrige un crash au démarrage quand l'Optimiseur était resté activé : il s'activait avant que Minecraft ait chargé ses options vidéo. Il attend maintenant que le jeu soit prêt.
+
+# V123
+- Le menu utilise maintenant les vraies polices de la maquette : Inter pour tout le texte et Playfair Display semi-gras italique pour les mots d'accent (« Rendu », « Client »...), converties pour que Minecraft les dessine nettes à la résolution de ton écran.
+
+# V122
+- Testé en jeu : le menu tient 60 FPS sur chaque onglet et prend environ 1 à 2 ms par image.
+- La lumière derrière le titre est maintenant une lueur ronde et douce au lieu d'une bande aux bords nets.
+
+# V121
+- Le menu ne fait plus chuter tes FPS : coins arrondis, contours et lueurs sont maintenant dessinés à partir de petites textures en cache (quelques appels chacun au lieu de centaines), et le compteur de Configs ne lit plus le disque à chaque image.
+
+# V120
+- Nouveau menu, dessiné à la vraie résolution de ton écran : formes arrondies lisses et une vraie police (Noto Sans) au lieu de pixels étirés, comme sur la maquette.
+- Barre latérale avec les catégories de modules, plus les onglets Réglages, Thème, Configs, Amis et Touches qui marchent tous : langue, taille du menu, animations, sons, sécurités et liste des modules ; couleurs d'accent et opacité ; sauver, charger et supprimer des configs ; ajouter et retirer des amis ; toutes les touches au même endroit.
+- Les modules sont des lignes avec un interrupteur ; clique dessus (ou sa flèche) pour déplier ses réglages sur place : curseurs, interrupteurs, choix, couleurs et sa touche. La vue grille les met sur deux colonnes, Tous / Actifs filtre, taper n'importe où cherche.
+- Fluide partout : le menu apparaît en fondu et zoom, la surbrillance glisse, les lignes arrivent en cascade et se soulèvent au survol, les interrupteurs rebondissent, les réglages se déplient, les curseurs glissent, les infobulles apparaissent en fondu. TOUT OFF garde son onde de choc.
+
+# V119
+- Nouveau look du menu : fenêtre en verre bleu nuit avec une lueur bleu électrique (nouveau thème « glacier », choisi pour toi une fois ; THÈME revient toujours aux anciens).
+- Fluide partout : le menu apparaît en fondu et zoom, la surbrillance glisse entre les onglets, les cartes arrivent en cascade et se soulèvent au survol, les interrupteurs sont des pilules à ressort, le tiroir des réglages s'ouvre en glissant et ses lignes arrivent une à une, les curseurs glissent vers leur valeur, l'étoile rebondit quand tu mets une carte en favori.
+- TOUT OFF secoue maintenant le menu avec une onde de choc rouge et un flash, « TOUT OFF » en grand, et les cartes s'éteignent en vague ; RÉTABLIR répond avec une onde bleue, un balayage de lumière et les cartes qui se rallument une à une.
+- PROFILS est passé dans le bas à côté de THÈME, LANGUE, RECHARGER, SÉCURITÉS et ÉDITER ; le choix cartes/liste est un petit interrupteur à côté de la recherche.
+
+# V118
+- Optimiseur (Rendu) : plus de FPS en un clic. Baisse les réglages vidéo qui coûtent le plus (Léger, Fort ou Patate) et remet les tiens quand tu l'éteins ; Distance adaptative baisse seule la distance d'affichage tant que les FPS sont sous les FPS visés ; Pause modules lourds éteint les scanners du monde tant qu'il est actif.
+- Test de lag (dans l'Optimiseur) : mesure chaque module ZenClient pendant 5 secondes, nomme le plus lent, et vérifie la mémoire du jeu, la puce graphique et si Sodium est installé.
+
+# V117
+- Injection : Rattacher remet ZenClient dans un jeu dont il a été détaché, sans redémarrer (onglet Injecter du lanceur, ou /zen reattach en jeu) ; /zen detach le retire depuis le jeu.
+- Après l'injection, une ligne dans le chat donne la version et le nombre de hooks en place, et nomme ceux qui ne le sont pas (en général un autre mod a modifié ce code) ; le lanceur et /zen status les montrent aussi.
+
+# V116
+- Familier : Espèce choisit un loup, un renard, un chat ou un allay au lieu du golem de fer ; un Niveau après son nom grandit avec le temps passé avec toi (avec une gerbe à chaque niveau) ; Tour le fait sauter et tourner.
+- Mini-jeux : 2048 à côté de Snake dans le menu pause (flèches, WASD ou ZQSD).
+
+# V115
+- Outils du chat (Utilitaire) : l'heure sur les messages, Mots à cacher pour retirer les messages indésirables, et un son plus une marque dorée quand un message mentionne ton pseudo ou un mot à signaler.
+- Réapparition auto (Utilitaire) : réapparaît après un court délai et écrit où tu es mort.
+- Alertes amis (Utilitaire, actif) : un message et un son quand un ami se connecte ou part.
+- Préréglages de barre (Utilitaire) : enregistre jusqu'à 3 dispositions de barre et recharge-en une ; les objets sont échangés depuis ton inventaire.
+- HUD élytres (HUD) : pendant que tu planes, vitesse, hauteur, montée, inclinaison, usure des élytres et fusées restantes.
+- Alerte AFK (Utilitaire) : sonne quand tu n'as pas bougé depuis quelques minutes, et quand tu prends des dégâts en étant absent.
+
+# V114
+- Outil de sélection (Construction) : tiens un bâton, clic gauche sur un bloc pour le coin A et clic droit pour le coin B ; montre la taille, le volume et la distance, et Compter les blocs liste ce qu'il y a dedans. Les clics restent dans ton client.
+- Stats de construction (Construction) : blocs posés, blocs par minute et un chrono qui ne tourne que pendant que tu poses.
+- Grille de construction (Construction) : une grille de lignes de blocs au sol autour de toi, avec une ligne plus vive tous les 5 blocs.
+
+# V113
+- Stats PvP (HUD) : cristaux posés et cassés, tes totems utilisés, et les totems des joueurs autour, avec un message pour chacun.
+- Nombres de dégâts (Rendu) : des nombres s'élèvent des entités quand elles prennent des dégâts (et les soins, si tu veux).
+- Recharges de combat (HUD) : sous le viseur, la charge de ton attaque, les objets de la barre en recharge (perles, chorus, charges de vent...) et une alerte quand ton bouclier est désactivé.
+- Vie basse (Rendu) : les bords de l'écran pulsent en rouge quand ta vie est basse, plus vite quand elle baisse.
+
+# V112
+- Minuteurs de potions (HUD) : tes effets avec niveau et temps restant, les plus courts d'abord, en rouge quand ils vont finir.
+- Compteur de CPS (HUD) : clics par seconde pour les deux boutons de la souris, et ton record.
+- Aperçu de l'inventaire (HUD) : tes 27 cases d'inventaire à l'écran.
+- HUD de session (HUD) : temps joué cette session et sur ce serveur, kills et morts avec le ratio, et ton combo de coups d'affilée (et ton record).
+- Chaque panneau peut être déplacé comme les autres.
+
+# V111
+- Bordures de chunks (Rendu) : les bords de ton chunk et de ses voisins, avec un anneau tous les 16 blocs.
+- Fil d'Ariane (Rendu) : une ligne qui s'efface le long du chemin parcouru, pour retrouver ta route (Effacer le chemin pour recommencer).
+- ESP Portails (Rendu) : portails du Nether, de l'End et passerelles de l'End dans les chunks chargés, une boîte par portail.
+- Infos joueurs (Rendu) : étiquettes au-dessus des autres joueurs avec vie, ping et leur pièce d'armure la plus usée en % ; amis en vert.
+- Changeur d'heure (Rendu) : choisis l'heure et la météo que tu vois ; seul ton écran change.
+
+# V110
+- Aide AH (Utilitaire, actif) : dans /ah, les annonces deviennent vertes sous le prix courant et rouges quand elles sont trop chères ; Alertes de prix choisit les objets pour lesquels être prévenu dans le chat, avec un son, quand l'un est mis en vente pas cher. Il ne fait que lire l'écran, il ne clique jamais.
+- Portefeuille (HUD) : ton solde lu dans la barre latérale du serveur, l'argent gagné cette session et par heure, un objectif du jour avec une barre de progression, et la valeur de ton inventaire aux prix de l'AH.
+- AH Price Tracker : les info-bulles montrent la tendance du prix par rapport à la veille (▲ / ▼ %), et Exporter en CSV écrit tous les prix connus jour par jour.
+- Synchro des réglages transporte aussi les prix de l'AH entre tes PC (le fichier le plus récent gagne).
+
+# V109
+- /zen (ou /zen status) : montre la version, si ZenClient est injecté ou installé, les hooks appliqués, le nombre de modules actifs, le serveur et sa configuration, et la dernière synchro.
+- Profils par serveur (Utilitaire, actif) : Enregistrer pour ce serveur retient tous les modules et réglages pour le serveur où tu es ; le rejoindre réactive cette configuration, le quitter remet la tienne.
+- Synchro des réglages (Utilitaire) : les mêmes réglages sur tous tes PC via un dossier partagé (ZenClient\sync dans OneDrive par défaut). Avec Auto, il prend les réglages plus récents au lancement et envoie les tiens à la fermeture ; Envoyer / Récupérer maintenant à la main.
+
+# V108
+- Pet : il reste près de toi en laisse au lieu de coller derrière ton épaule. Tourner la caméra ne le déplace plus, tu peux donc le regarder ; il suit dès que tu t'éloignes de plus de 3 blocs et apparaît devant toi.
+- Pet : nouvelles options. Distance de suivi et Vitesse ; Rester (reste sur place) ; Flotter ; Contour (visible à travers les murs) ; Nom arc-en-ciel ; Fleur (accroupis-toi une seconde à côté : il tend un coquelicot et montre des cœurs) ; Traînée (étincelles quand il marche) ; Réactions (quelques mots après son nom quand tu prends des dégâts, as peu de vie ou de nourriture, et à la tombée de la nuit).
+- Sélecteur d'objets : Objets à flipper (Auction Flipper), Objets à garder (AutoSell) et Seulement ces objets (Item ESP) se choisissent maintenant dans une liste de tous les objets, avec recherche et icônes, au lieu d'être tapés. Ce que tu avais tapé est repris. Item ESP montre exactement les objets choisis (Diamant ne montre plus aussi les outils en diamant).
+- Corrections de l'Auction Flipper : la dernière ligne du menu des enchères (filtre, pages, solde) n'est plus lue comme des annonces ; seuls les prix sûrs sont retenus ; les prix très éloignés des autres (plus de 8x ou moins de 1/8 de la médiane) sont ignorés ; un snipe demande au moins deux autres annonces à un prix proche, donc une seule annonce chère ou mal lue ne fait plus passer un prix normal pour une affaire ; il arrête de réessayer un objet après trop d'achats ratés ; une étape bloquée 30 s ferme le menu et passe à la suite ; une erreur le met en pause au lieu de le casser (écrite dans menus.txt et le log du jeu).
+
+# V107
+- Seed Predictor : bouton Ore test. Compare les minerais prédits avec les chunks chargés autour de toi et écrit dans le chat combien de minerais prédits sont bien là, combien de vrais minerais la prédiction avait, et un verdict sur la seed et la version.
+- Injection : bouton Détacher dans l'onglet Injecter du lanceur. Coupe tous les modules, arrête les ticks et la sauvegarde de ZenClient et remet le code d'origine du jeu, sans fermer le jeu (les classes restent chargées ; relance le jeu pour injecter à nouveau).
+
+# V106
+- Détecteur de générateurs (Rendu) : les générateurs dans les chunks autour de toi, avec leur mob et la taille de pile de l'hologramme au-dessus sur DonutSMP.
+- ESP Shulker (Rendu) : boîtes de shulker posées et au sol ; celles au sol montrent combien de piles elles contiennent et leur valeur, sans les ramasser.
+- ESP valeur des objets (Rendu) : les objets au sol avec leur valeur au prix de l'HDV (les shulkers avec tout leur contenu), colorés selon la valeur ; Valeur min cache les moins chers.
+- Suivi des prix HDV (Utilitaire, activé) : apprend les prix de chaque page /ah ouverte (en plus de l'Achat-revente), garde l'historique des prix par objet, affiche le prix HDV dans chaque infobulle et, pour une shulker, la valeur de son contenu, pour l'estimer dans un menu, une offre ou un échange sans la prendre. La page Achat-revente du Compagnon a un graphique des prix HDV (plus bas et moyen par jour, choisis l'objet).
+- Gain des générateurs (HUD) : ce que rapportent les générateurs autour de toi par heure au prix de l'HDV, par mob et au total. Règle Mobs par heure sur le rythme de ton serveur.
+- Scanner d'échanges villageois (Utilitaire) : les villageois avec leur métier et niveau ; ouvre-en un une fois et ses meilleurs échanges restent sur son étiquette (livres enchantés d'abord, en doré pour Raccommodage), retenus par serveur.
+- Anti-arnaque d'échange (Utilitaire, activé) : dans les menus d'échange, un avertissement rouge quand des objets changent au dernier moment sans ton clic, un jaune pour les objets renommés pour ressembler à autre chose (« Lingot de netherite » qui est de la terre), et la valeur HDV de l'échange.
+- Alarme de base (Utilitaire) : Base ici, puis une cloche, une notification et un message quand un joueur qui n'est pas ton ami arrive dans le Rayon (tant que ton client voit la zone).
+- Tri auto (Utilitaire) : un bouton Trier sur les coffres, tonneaux, coffres de l'Ender et shulkers, ou Trier à l'ouverture.
+- Amis (Utilitaire, activé) : /friend add, remove, list. Les amis ne sont jamais ciblés par Aim Assist, Trigger Bot, Crystal Aura, Anchor Aura ou Auto Mace, sont en vert dans Player ESP et ne déclenchent pas l'Alarme de base.
+- Familier (Style) : un mini golem de fer musclé que toi seul vois, « Fable 5.2 Σ », qui te suit et frime. On ne peut ni le frapper ni le pousser, et le serveur n'en sait rien.
+- Mini-jeux (Utilitaire, activé) : Snake dans le menu pause (le même Snake qu'avant, meilleur score et succès compris).
+# V105
+- Vérif de raid (Utilitaire, nouveau) : dit si les bases montrées par Base Finder et les stashs de Stash Finder ont déjà été raidés, dès que leurs chunks sont chargés. Raidée : un panneau laissé par les raideurs (« raided by », « rip », « gg », « looted »...). Sûrement raidée : coffres ou générateurs disparus depuis ta dernière visite (comptes retenus par serveur), ou plus aucun coffre avec des restes, de la lave ou du feu. Traces de raid : objets au sol, ou lave/feu posés dedans. Sinon elle semble intacte, avec ses nombres de coffres et de générateurs. Le verdict s'affiche au-dessus de chaque base et tu es prévenu quand l'une s'avère raidée. Il ne voit pas l'intérieur des coffres : une base pillée dont les coffres sont restés en place paraît intacte.
+# V104
+- Détecteur de structures, Depuis la seed marche maintenant : en V103 il s'arrêtait sur « Tag ... can't be dereferenced » et ne marquait rien. Vérifié hors du jeu avec une vraie seed : la chambre des épreuves qu'il place en -83728 208560 est celle vue en jeu en -83731 208548. Overworld, Nether et End.
+# V103
+- Détecteur de structures, Depuis la seed (nouveau, activé) : marque aussi où la seed du monde place les structures choisies, même celles que le serveur cache sous terre, avec « (seed) ». Il utilise la Seed de Seed Predictor (tape-la là-bas ou avec /predictseed). Il suit les règles de placement et les biomes du jeu mais sans le terrain, donc quelques endroits peuvent ne pas en avoir ; une fois la vraie vue, la marque de la seed s'efface devant elle. Donjons, géodes et fossiles ne viennent que de ce que tu vois.
+- Le Détecteur de sons ignore mieux tes propres sons : ce que tu casses, poses, ouvres ou frappes, et tes propres flèches, perles et tridents.
+# V102
+- Détecteur de sons (Rendu, nouveau) : tout ce que tu entends, montré d'où ça vient. Un radar rond (tourné avec ta vue) met un point sur chaque son récent, ceux plus loin sur le bord pour que tu voies quand même la direction ; une liste montre les derniers sons avec une flèche vers d'où ils viennent, le sous-titre du jeu (« Un coffre s'ouvre », « Bruits de pas »), qui l'a fait (le joueur ou le mob sur place) et à quelle distance, avec (+5) / (-12) quand c'est au-dessus ou en dessous de toi ; de petits repères les marquent dans le monde. Choisis quoi écouter : Joueurs, Bruits de pas, Mobs hostiles, Animaux et objets, Blocs. Tes propres sons sont ignorés (Ignorer près de toi), et un même son qui se répète au même endroit se compte (x6) au lieu de remplir la liste.
+- Détecteur de structures (Rendu, nouveau) : trouve les structures choisies dans les chunks autour de toi grâce aux blocs qui les composent, les encadre, les nomme et te prévient quand une nouvelle apparaît. Chambres des épreuves, cités antiques, forts, mines abandonnées, donjons, temples du désert et de la jungle, monuments sous-marins, manoirs, avant-postes de pillards, villages, ruines de sentier, portails en ruine, géodes, fossiles, forteresses du Nether, bastions et cités de l'End, chacun avec son interrupteur. Il ne voit que ce que le serveur envoie : les structures qu'un serveur cache sous terre restent cachées (Seed World les trouve à partir de la seed).
+# V101
+- Vol (Utilitaire, nouveau) : vole hors du mode créatif. Le mode Créatif active le vol créatif du jeu à la Vitesse choisie (mêmes commandes : saut pour monter, accroupi pour descendre, le double saut ne fait rien tant qu'il est activé) ; le mode Vitesse fixe te déplace à vitesse constante dans la direction que tu appuies et s'arrête net quand tu lâches, avec sa propre Vitesse verticale. Il se désactive quand tu relances le jeu. Les serveurs qui n'autorisent pas le vol t'expulsent après quelques secondes en l'air, les anticheats le repèrent, et la chute compte quand même à l'atterrissage : désactive-le près du sol.
+# V100
+- Ghost (Utilitaire, nouveau) : un module de confidentialité pour les streams et les captures d'écran. Active-le pour couper d'un coup le watermark, les notifications, les effets de l'écran titre et l'intro au démarrage, et pour fermer la présence Discord et le port du Compagnon ; donne-lui une touche et maintiens-la pour cacher toutes les surcouches du HUD jusqu'à ce que tu la relâches. Masquer de la liste des modules garde Ghost hors de la liste à l'écran ; chaque coupure a son propre interrupteur.
+# V99
+- Injecteur (nouveau) : charge ZenClient dans un Minecraft déjà lancé, sans redémarrage et sans rien dans le dossier mods. Ouvre ZenClient Launcher ▸ Injecter : il attend Minecraft, puis liste le jeu en cours avec un bouton Injecter (choisis la version à charger). Il faut ZenClient Agent.jar (nouveau, à côté des versions) et un JDK sur l'ordinateur (Java avec ses outils d'attache, par exemple Eclipse Temurin 21+) ; le jeu doit être Fabric 1.21.11 avec Fabric API. Tous les modules marchent. Limites : les touches de ZenClient (Maj droite, Fin, B, M) marchent mais ne sont pas listées dans Contrôles ni enregistrées dans options.txt, le jeu fait un court rechargement des ressources pour charger les sons, polices et traductions de ZenClient, et on ne peut pas retirer ZenClient sans fermer le jeu. Il refuse de charger si ZenClient est déjà dans le dossier mods. Ce n'est pas un jar à mettre dans mods : le jar normal fait toujours ça.
+# V98
+- Prédiction de seed montre exactement les blocs choisis dans Blocs à trouver : retirer le Minerai de diamant des abîmes de la liste le cache maintenant (choisir le Minerai de diamant ramenait sa version des abîmes). Un bloc retiré disparaît tout de suite. Le Minerai de diamant des abîmes est maintenant dans la liste par défaut, la plupart des diamants étant de ce type.
+# V97
+- Prédiction de seed : plus simple de lui donner la seed. Écris /predictseed <seed> dans le chat (ça active aussi le module), ou clique sur la ligne Seed, qui affiche maintenant « clique pour écrire » tant qu'elle est vide. Le message « pas de seed » dans le chat a un lien qui met /predictseed dans la barre de chat pour toi. En solo, laisser Seed vide utilise la seed de ce monde.
+# V96
+- Prédiction de seed (Rendu) : entre la seed du monde du serveur dans Seed et choisis les blocs dans Blocs à trouver (diamant et débris antiques pour commencer ; tous les minerais marchent, leur version en ardoise des abîmes vient avec). Il calcule où la seed les place autour de toi et les marque, même là où le serveur cache les minerais, sans monde solo. Il reconstruit le terrain de la seed avec la génération de monde de Minecraft elle-même (grottes, eau, lave, bedrock, les grands filons de fer et de cuivre) et place chaque minerai avec les mêmes nombres aléatoires que le serveur, donc chaque filon tombe juste ; testé bloc par bloc contre le code des minerais du jeu. Simuler les grottes désactivé va plus vite mais est moins exact. Les étiquettes nomment les filons les plus proches, Les plus proches dans le chat donne leurs coordonnées, et Vérifier la seed compare les biomes autour de toi (et l'empreinte de seed envoyée par le serveur) pour dire si la seed est la bonne. Marche dans l'Overworld et le Nether. Les structures (puits de mine, forteresses...) ne sont pas simulées, donc un minerai peut être prédit là où un puits de mine est passé.
+# V95
+- Menu Bibliothèque (Interface ▸ Style du menu, ou Tab dans le menu) : un deuxième menu en jeu dans le style de la fenêtre Compagnon. Une barre latérale avec Tous les modules, Activés, Favoris et chaque catégorie avec son nombre, une recherche (il suffit de taper), les modules en cartes (interrupteur, description, nombre de réglages, étoile de favori) et les réglages dans un panneau à droite (touche, interrupteurs, curseurs, choix avec ‹ ›, couleurs, texte et listes de blocs). Maj droite ouvre le menu choisi ; Tab passe de l'un à l'autre. Les favoris et les touches sont les mêmes que dans le menu classique.
+# V94
+- Compagnon, nouveau look : une barre latérale avec Tableau de bord, Modules, Achat-revente et Carte, chaque catégorie avec son nombre de modules, un Changement rapide (Ctrl+K : tape le nom d'un module, Entrée l'active ou le désactive) et toi en bas ; une barre de recherche en haut et une barre d'état en bas. Modules devient une bibliothèque de cartes (icône, interrupteur, description, « N réglages », une étoile pour les Favoris) avec Tous / Activés / Favoris et une liste de catégories ; les réglages s'ouvrent dans un panneau à droite. Le Tableau de bord a des tuiles de stats, l'Achat-revente, un graphique de profit sur 14 jours, toi et ce qui est activé ; la page Achat-revente a ce qu'il garde, ses ventes en cours et l'historique sur 30 jours. Dans ZenClient Launcher, la barre latérale ne montre que ses icônes.
+- ZenClient Quick Play.exe (dans le dossier ZenClient) : une petite fenêtre avec un gros bouton Jouer qui lance la séquence de lancement et se ferme toute seule une fois le jeu lancé.
+# V93
+- Intro au démarrage (Interface) : la première fois que l'écran titre s'affiche, le tunnel accélère pendant qu'un anneau se remplit et que le rapport de démarrage de ZenClient s'écrit (modules, ce qui est activé, thème, Fabric API, le Compagnon), puis le logo arrive avec un glitch de couleurs et une explosion d'hexagones ouvre sur l'écran titre. Un clic ou une touche la passe ; Intro au démarrage la désactive.
+- ZenClient Launcher : Jouer lance maintenant une séquence de lancement plein écran. Chaque ligne est une vraie étape (profil, installation de la dernière version, mods, la sauvegarde, ouverture de Dawn, attente de Minecraft, ZenClient chargé, connexion du Compagnon) avec une barre de progression, des sons et une fin ZENCLIENT CHARGÉ qui ouvre l'onglet Compagnon. Quand le jeu ou le Compagnon démarre tout seul, une bannière le dit et le bouton Compagnon pulse. Animation de lancement et Sons sont dans les Réglages.
+# V92
+- Historique de l'Achat-revente HDV : chaque achat, vente et livraison est enregistré par serveur et par jour (config/zenclient/flipper/history.json), le profit ne repart donc plus de zéro après un redémarrage. Le Compagnon l'affiche sous l'Achat-revente en Profit par jour : aujourd'hui, 7 jours, 30 jours et depuis toujours, une barre par jour sur les 30 derniers jours (survole un jour pour ses ventes, ses dépenses et sa meilleure revente) et une vue Tableau.
+- L'Achat-revente se souvient des prix qu'il a vus (flipper/prices.json) et repart avec la prochaine fois au lieu de tout réapprendre. Mémoire des prix (nouveau, 6 heures par défaut) règle combien de temps un prix compte.
+- ZenClient Launcher : Explorer trouve aussi les packs de ressources et les shaders sur Modrinth (installés dans resourcepacks et shaderpacks). Nouvel onglet Sauvegardes : enregistre les données de ZenClient (réglages, points de passage, stashs, trouvailles du Diff de seed, Sus Chunks, historique de l'Achat-revente) dans un dossier backups à côté des versions, que OneDrive copie sur tes autres ordinateurs ; restaure n'importe laquelle (ce que tu avais est sauvegardé d'abord). Il sauvegarde aussi tout seul à chaque fois que tu appuies sur Jouer, en gardant les 10 dernières.
+# V91
+- ZenClient Launcher (maintenant ZenClient Launcher.exe dans ton dossier ZenClient) : le Compagnon est intégré. Son onglet Compagnon montre le tableau de bord, les modules et la carte du Compagnon directement dans la fenêtre du lanceur quand le jeu tourne avec le module Compagnon activé (Fenêtre à part l'ouvre toujours séparément). Nouvel onglet Explorer : cherche des mods Fabric sur Modrinth pour ta version de Minecraft et installe-les avec ce dont ils ont besoin ; l'onglet Mods signale les mods venant de Modrinth et les met à jour (les anciens jars restent dans config/zenclient/launcher/mod-backup).
+# V90
+- ZenClient Launcher : double-clique sur « ZenClient Launcher » dans ton dossier ZenClient pour une fenêtre de lanceur à côté de Dawn. Son bouton Jouer met la version la plus récente de ZenClient dans ton profil Dawn (l'ancien jar va dans config/zenclient/update/backup) et ouvre Dawn, où tu appuies sur Jouer comme d'habitude ; c'est toujours Dawn qui te connecte. Versions liste chaque version avec ses notes et installe n'importe laquelle ou revient en arrière, Mods active ou désactive les mods du profil, Journaux montre le journal du jeu (filtre, lignes ZenClient, erreurs) et les rapports de crash, et Ouvrir le Compagnon apparaît quand le module Compagnon tourne.
+- Le jeu laisse maintenant une note (config/zenclient/running.json) tant qu'il est ouvert, pour que le lanceur ne remplace jamais le jar sous un jeu lancé : une version choisie pendant que tu joues s'installe dès que le jeu se ferme.
+# V89
+- Compagnon (Utilitaire) : une fenêtre de tableau de bord qui tourne à côté du jeu. Active le module, puis clique sur Ouvrir la fenêtre, ou double-clique sur « ZenClient Companion » dans ton dossier ZenClient. Elle montre l'Achat-revente HDV en direct (ce qu'il fait, profit, dépenses, ce qu'il garde et a mis en vente, ses messages), tous les modules avec leurs interrupteurs et tous leurs réglages, et une carte de tes stashs, des trouvailles du Diff de seed et de tes points de passage autour de toi (molette pour zoomer, glisser pour bouger, clic sur une marque pour copier ses coordonnées). Elle ne parle au jeu que sur ton propre ordinateur (127.0.0.1) avec une nouvelle clé à chaque session ; Autoriser le contrôle désactivé la rend en lecture seule.
+# V88
+- Achat-revente HDV, Chercher les affaires dans : Offres récentes (nouveau, par défaut) ouvre /ah trié par Recently Listed et lit d'un coup les dernières offres de tous les objets, au lieu de chercher un par un les objets de Objets à revendre. Il retient les prix qu'il voit pour chaque objet (30 dernières minutes), et quand une nouvelle offre est bien en dessous, il cherche cet objet trié par Lowest Price pour vérifier, puis snipe et remet en vente comme avant. Il passe lui-même le Filtre de l'HDV de Recently Listed à Lowest Price. Il lui faut quelques minutes pour apprendre les prix, et seuls les objets simples comptent (pas l'équipement enchanté ni les shulkers remplies). Objets à revendre vérifie toujours la liste objet par objet, et sert à remplir les commandes.
+# V87
+- Achat-revente HDV, remise en vente : quand des copies moins chères apparaissent après un snipe, il ne garde plus les objets mais les met en vente à son prix d'achat plus la Marge min, au-dessus des moins chères, pour qu'ils partent une fois celles-ci vendues. Les objets achetés qui quittent ton inventaire autrement (/sell, déplacés, utilisés) ne sont plus comptés comme les siens, ce qui l'empêchait aussi de sniper à nouveau cet objet. Il lit les réponses du serveur dans le chat : « This item was already bought » arrête l'achat tout de suite, et une mise en vente ratée dit ce que le serveur a répondu. menus.txt n'est plus effacé à l'activation (au-delà de 2 Mo il passe dans menus-old.txt) et note aussi les réponses du serveur.
+# V86
+- Achat-revente HDV : Achat et vente fait à nouveau les deux sortes de revente. Il livre une offre à une commande quand une commande paie plus, et sinon il snipe et remet en vente. Remplir les commandes seulement et Sniper et revendre seulement n'en font qu'une. Sur DonutSMP les offres coûtent presque toujours plus que ce que paient les commandes, donc les commandes seules n'achètent presque jamais rien.
+# V85
+- Achat-revente HDV, Sniper et revendre (nouveau Mode) : achète l'offre la moins chère d'un objet quand elle est bien sous la suivante, puis la remet en vente Sous-cotation % en dessous avec /ah sell. Il lui faut au moins 3 offres à comparer, l'HDV trié par prix le plus bas, et il ne revend jamais sous son prix d'achat. Chaque minute il lit /ah ▸ Your Items pour voir lesquelles de ses offres sont vendues, et arrête de sniper tant que Offres max de ses objets sont en vente. Scan seul montre aussi ces snipes. Le mode commandes s'appelle maintenant Remplir les commandes.
+- Les nouvelles versions sont aussi copiées dans le dossier ZenClient de OneDrive sous le nom zenclient-V<n>.jar, comme les anciennes.
+# V84
+- Achat-revente HDV : lit les prix de l'HDV de DonutSMP. Ses offres n'affichent que « $ 11.8K » sans le mot « Price », donc la V83 ne s'y fiait jamais assez pour acheter ; une description avec un seul montant en $ compte maintenant comme le prix.
+# V83
+- Achat-revente HDV (Utilitaire) : pour chaque objet de Objets à revendre, il ouvre /orders et /ah, et trouve les offres de l'HDV qui coûtent moins que ce que paie la meilleure commande. Scan seul (par défaut) liste ces affaires dans le chat avec le profit ; Achat et vente les achète (en vérifiant que le menu de confirmation montre le même objet et le même prix) et les livre à la commande, jamais à perte. Profit min, Marge min, Prix max et Budget limitent ce qu'il achète, les affaires trop belles sont ignorées (Marge max), et il ne vend que ce qu'il a acheté lui-même. Chaque menu lu est enregistré dans config/zenclient/flipper/menus.txt, pour ajuster les mots des menus si un prix est mal lu.
+# V82
+- Diff de seed (Rendu) : compare chaque chunk chargé avec le monde de la seed choisi dans Monde de la seed, bloc par bloc. Ce que la génération du monde n'a pas fait, un joueur l'a fait : blocs posés (vert), sol naturel creusé en tunnels et en salles (orange), minerais minés (cyan), blocs de structures retirés. Les chunks qui atteignent le Score minimum sont marqués avec les nombres (« Fait par un joueur 120 : 80 posés, 150 creusés, 3 minés »), retenus par serveur et affichés autour de la caméra, donc la caméra libre les retrouve de n'importe où. Les arbres, plantes, liquides, la neige et la glace ne comptent jamais (DonutSMP colle ses propres arbres et buissons), pas plus que la pierre ou les minerais là où le monde de la seed a autre chose, puisque c'est le serveur qui cache ou falsifie des blocs ; une section qui revient presque entièrement vide est prise pour cachée, pas creusée. Rapport de scan dit ce qui a été comparé.
+# V81
+- Monde de la seed (Rendu) : mets dans Monde de la seed le nom du dossier d'un monde solo créé avec la seed du serveur, et il marque là où ce monde a les blocs que tu choisis (diamants et débris antiques par défaut ; n'importe quel minerai, spawners, améthyste bourgeonnante...) et ses structures (chambres des épreuves, cités antiques, forts, manoirs... ; Petites structures ajoute les mines abandonnées, portails en ruine et compagnie), autour de la caméra, donc la caméra libre les montre partout. Il lit directement les fichiers de sauvegarde du monde de la seed, donc le serveur ne peut rien en cacher. Les blocs que le monde chargé montre comme de l'air sont ignorés (Cacher les minés). Il ne connaît que les parties du monde de la seed qui ont été générées : survole une zone dans ce monde (ou prégénère-la) pour la couvrir, puis Recharger le monde de la seed. Vérifier la seed compare le sol autour de toi avec le monde de la seed et dit à quel point il correspond.
+# V80
+- La Sonde de révélation et le Détecteur de fuites marchent avec la caméra libre : leurs marques s'affichent maintenant autour de la caméra au lieu d'autour de toi, donc tu peux survoler en caméra libre les endroits où tu es passé et voir chaque vrai bloc que le serveur y a révélé (et les lumières cachées trouvées par le Détecteur de fuites pendant la session), même là où ces chunks ne sont plus chargés. Passe assez près d'une zone pour que le serveur la révèle, puis regarde-la plus tard de n'importe où.
+# V79
+- Chercheur de stash, Captures : quand il trouve un stash, il enregistre les blocs autour (Marge de capture, 8 par défaut), et les enregistre à nouveau chaque fois que tu reviens ou que le nombre de rangements change. Clic molette sur un stash dans la liste pour envoyer la caméra libre là-bas, de n'importe où : là où les vrais chunks ne sont pas chargés, les blocs enregistrés sont dessinés en fantômes transparents, avec des contours pour les coffres, coffres de l'Ender et boîtes de shulker (ils n'ont pas de modèle de bloc à copier). Cacher les blocs naturels (activé par défaut) laisse de côté la pierre, la terre, l'eau et compagnie pour que tu voies la construction et son stockage. Ça montre le stash tel qu'il était à ton dernier passage, pas en direct ; la liste indique quels stashs ont une capture.
+# V78
+- Détecteur de fuites (Rendu) : montre ce que le serveur laisse encore filer sur les endroits qu'il cache. Lumières cachées : le serveur envoie la vraie lumière même là où il cache les blocs, donc un endroit qui brille sans torche, lanterne ni pierre lumineuse visible en cache une (Lumière min, Ignorer les lacs de lave). Les sons depuis l'endroit où ils ont lieu (coffres, portes, pistons, enclumes, blocs posés, joueurs qui mangent ou changent d'armure ; Sons des mobs en option), les événements de blocs avec le vrai bloc nommé (coffres et boîtes de shulker ouverts, pistons, blocs musicaux, cloches, spawners actifs), les blocs que les autres joueurs cassent ou posent, et les événements du serveur (wither invoqués, portails de l'End, dragons tués) à leurs coordonnées. Les marques s'effacent après Garder ; ce qui se passe juste à côté de toi est ignoré.
+- Sonde de révélation (Rendu) : apprend comment le serveur cache les blocs. Elle note chaque bloc que le serveur change de faux en vrai, à quelle distance tu étais et si tu pouvais le voir, puis Rapport te dit dans le chat : s'il révèle ce que tu vois, tout à une certaine distance, ou seulement autour des blocs que tu mines, s'il envoie de faux minerais (minerais à des hauteurs où le monde n'en crée jamais, sections bourrées de minerais), et combien de blocs retenus il a cachés à nouveau. Chaque bloc précieux qu'il révèle (minerais, rangements, spawners) est retenu par serveur et marqué quand il est caché à nouveau ou hors de portée.
+# V77
+- Sus Chunks apprend le monde de chaque serveur. La génération du monde de DonutSMP fait elle-même des pousses d'arbres, des buissons de feuilles et des nids d'abeilles pleins de miel, c'est pour ça qu'il ne signalait que ça là-bas. Après 2000 chunks, il remarque une trace présente dans beaucoup de chunks en pleine nature (ou la plupart des nids pleins, des buissons cueillis, des algues poussées), l'ignore désormais sur ce serveur et te prévient une fois ; les anciennes trouvailles qui n'avaient que ça sont retirées. Le Rapport d'analyse dit ce qui est ignoré ; Tout oublier (ou désactiver Apprendre le monde) recommence.
+- Sus Chunks, Blocs suspects : une liste de blocs modifiable, comme les listes de blocs des configs de chunk finder d'autres clients. Par défaut elle contient des blocs qui ne sont dans aucune structure vanilla : boîtes de shulker, balises, ancres de réapparition, tables d'enchantement, enclumes, pistons, observateurs, blocs de slime et de miel, échafaudages, magnétites, fabricateurs, droppers, jukebox, blocs de netherite et d'émeraude. Deux dans un chunk le rendent suspect. Si le monde du serveur en fait un lui-même, ce bloc est appris et retiré aussi.
+# V76
+- Sus Chunks, feuilles posées vraiment corrigées : une feuille ne compte plus que si elle est persistante ET qu'aucune bûche n'est à moins de 6 feuilles (haies, murs ou toits de feuilles). Les arbres collés, comme ceux du monde de DonutSMP, ne comptent plus jamais, même avec toutes leurs feuilles persistantes (testé sur 8 grands arbres, 1419 feuilles : aucune comptée). Les trouvailles de l'ancienne règle sont retirées une fois.
+- Sus Chunks, Traces en surface (nouveau, activé par défaut), des choses visibles depuis le ciel même là où le serveur cache le sous-sol : nids d'abeilles avec du miel (les nids générés n'en ont jamais, les abeilles n'en rapportent que près d'un joueur), buissons à baies cueillis (générés mûrs), pousses d'arbres plantées (jamais générées), et navires de l'End pillés (le cadre de l'élytre est vide).
+- Sus Chunks n'affiche que les trouvailles au moins égales à ton Score minimum actuel, écrit ce qu'il a vu dans le journal du jeu une fois par minute, et le Rapport d'analyse inclut les nouvelles traces.
+# V75
+- Plus fluide : Sus Chunks et Base Finder ne réanalysent plus sans arrêt tous les chunks chargés. Chaque chunk est analysé une fois, du plus proche au plus loin, puis revérifié seulement toutes les 30 secondes (Sus Chunks) ou 10 secondes (Base Finder), avec au plus la moitié du temps par tick d'avant, donc ils ne font plus rien une fois les chunks autour de toi analysés. Ils n'enregistrent que quand quelque chose a changé, Sus Chunks écrit son fichier en arrière-plan, et il n'affiche que les 24 étiquettes les plus proches.
+- Sus Chunks, feuilles posées : c'est maintenant un réglage à part, et il se désactive tout seul sur les serveurs dont les arbres ont déjà des feuilles « posées » (sur DonutSMP, chaque cime d'arbre était signalée). Après 40 chunks avec des feuilles, si 30 % ou plus ont des feuilles posées, elles sont ignorées sur ce serveur et les trouvailles qui n'avaient que des feuilles sont retirées. Tout oublier remet ça à zéro.
+- Sus Chunks, Rapport d'analyse : te dit ce qu'il a regardé depuis le début de la session (pointes d'algues et combien ont poussé, sommets de canne et de cactus, spawners et combien étaient activés ou trop proches pour juger, deepslate tournée, blocs sur le toit du Nether, chunks avec des feuilles), pour voir qu'il vérifie bien et pourquoi rien n'est sorti.
+# V74
+- Sus Chunks (Rendu) : marque les chunks où des joueurs ont laissé des traces sans rien construire. Les plantes ne poussent que quand un joueur est proche et la génération du monde leur donne des âges fixes, donc il repère les algues qui ont poussé (les pointes d'algues générées ont l'âge 20 à 23) et les sommets de canne à sucre et de cactus qui ont reçu des ticks aléatoires. Il repère aussi les spawners dont le compte à rebours a bougé (quelqu'un est venu à moins de 16 blocs), la deepslate tournée et les feuilles posées (la génération n'en fait jamais), et les blocs sur le toit du Nether. Un joueur qui reste sur place garde chargé un carré de chunks autour de lui, donc les chunks proches où des plantes ont poussé forment une zone, et son centre reçoit un pilier et « Quelqu'un est resté ici ? » : c'est là qu'il était. Ta propre présence fait aussi pousser les plantes, donc les chunks que tu as gardés chargés 30 secondes ou plus (compté même quand le module est désactivé), les chunks du spawn et les spawners dont tu t'es approché sont ignorés. Les chunks et zones trouvés sont mémorisés par serveur (Ouvrir la liste ; clic gauche pour un repère), et les alertes sont groupées pour ne pas inonder le chat.
+# V73
+- Auto Mace, lance-masse corrigé : il fait maintenant le vrai échange lance-masse. Entre les coups il tient ta lance, et au moment de frapper il passe à la masse et attaque dans le même tick, puis revient à la lance (échange d'attributs) : le coup écrasant porte aussi loin que la lance (4,5 blocs) avec la charge d'attaque de la lance. Avant, il tenait la masse en montant, donc l'échange ne portait jamais la lance.
+- Auto Mace, ruée Fente corrigée : les lances ont besoin d'une charge complète pour frapper, et la charge compte pour l'objet en main, donc il tient maintenant la lance avant le coup (avant il vérifiait la charge avec la masse et ne fonçait presque jamais).
+# V72
+- Auto Mace, stun slam : avec une hache dans ton inventaire (déplacée dans la barre rapide si besoin), une cible qui lève son bouclier est frappée d'abord à la hache, qui désactive le bouclier, puis à la masse dans le même tick, avec tous les dégâts (Stun slam : Bouclier, Toujours ou Désactivé).
+- Auto Mace, lance-masse : en l'air mais trop loin pour frapper, il donne un coup avec ta lance Fente vers la cible, ce qui te fait foncer sur elle, et reprend la masse pour frapper (Fente à la lance, Portée de fente). Une fois par saut ; Fente ne marche pas en planant ni dans l'eau.
+# V71
+- Auto Mace (Combat) : écrase la cible la plus proche à la masse chaque fois que tu tombes dessus. Quand tu tombes d'assez haut pour un coup écrasant (Chute min) et qu'une cible est à portée, il sort ta meilleure masse (la plus haute Densité), tourne ta vue vers la cible et frappe. Charge de vent auto : au sol près d'une cible, il lance une charge de vent à tes pieds, qui t'envoie en l'air, et le coup suivant tombe à la redescente, encore et encore ; une masse avec Rafale de vent te relance toute seule. Les plongeons en élytres marchent aussi : arrête de planer au-dessus d'eux et il frappe à l'arrivée. Pas de Fly : il faudrait mentir au serveur sur ta position.
+# V70
+- Crystal Aura (Combat) : pose des cristaux de l'End à côté de la cible la plus proche et les casse, avec les mêmes clics que toi, dans ta portée et sans tourner ta vue. Il calcule les dégâts exacts de l'explosion (armure, Protection contre les explosions, ligne de vue, difficulté) pour la cible et pour toi : il ne fait exploser que pour au moins Dégâts min (ou un kill), et tant que les Sécurités sont activées jamais pour plus de Dégâts max sur toi ni tes derniers points de vie. Il attend la fin du temps d'invulnérabilité de la cible pour ne gaspiller aucune explosion (Attendre le temps d'invulnérabilité), casse aussi les cristaux de l'ennemi (Casser tous les cristaux), et prend les cristaux dans ta main secondaire ou ta barre rapide (Changement auto, Revenir). Créatures vise le bot de duel de l'Entraînement.
+# V69
+- Base Finder (Rendu) : note chaque chunk chargé selon sa ressemblance avec une base et marque les plus probables avec une boîte autour de ce qu'il a trouvé, le score et les raisons (« Base ? 46 : 4 boîtes de shulker, 6 cadres, 2 sections éclairées »). Il compte le stockage (boîtes de shulker, coffres de l'Ender, balises et entonnoirs comptent le plus ; les coffres peu, la nature en a aussi), les cadres, supports d'armure, panneaux, lumières posées, verre, béton, blocs de diamant/émeraude/netherite, portails allumés, redstone, animaux apprivoisés ou nommés, halls de villageois, enclos, objets au sol, sections de chunk très chargées, et l'activité des joueurs (joueurs présents, joueurs vus là par Player Tracker, lieux de déconnexion). Les villages, manoirs, avant-postes, chambres des épreuves et cités antiques sont notés bien plus bas, et avec New Chunks activé, les chunks tout juste générés valent zéro. Les chunks trouvés sont mémorisés par serveur (Ouvrir la liste : score, coordonnées, distance, direction ; clic gauche pour un repère), et une alerte te prévient quand un nouveau apparaît. Il ne voit que les chunks chargés, donc voyage avec lui activé.
+# V68
+- Player Tracker (Rendu) : se souvient de l'endroit où chaque joueur a été vu pour la dernière fois sur chaque serveur, même après qu'il est sorti de ta portée, et le garde d'une session à l'autre. Les joueurs hors de portée ont un marqueur à leur dernière position avec leur nom et depuis combien de temps (Portée des marqueurs). Les étiquettes de Player ESP affichent les coordonnées du joueur et sa direction par rapport à toi (N, NE, E...). Ouvrir la liste montre tous les joueurs vus : coordonnées, dimension, depuis quand, distance et direction ; filtre par nom, clic gauche pour un repère à cet endroit, clic droit pour l'oublier, clic molette pour copier les coordonnées. Il ne peut se souvenir que des joueurs que le serveur t'a montrés : personne ne peut voir les joueurs hors de la portée du serveur.
+# V67
+- Auto Armor (Combat) : porte la meilleure armure que tu as sur toi (armure, robustesse et enchantements de protection ; Préférer Explosion ou Protection) et remplace une pièce portée qui va casser. Il ne touche jamais aux élytres, à une citrouille ou une tête que tu as choisi de porter, ni à une pièce maudite.
+- Auto Eat (Combat) : mange de la nourriture de la barre rapide quand ta faim est basse et une pomme dorée quand ta vie est basse (Faim, Vie pour pomme dorée), puis revient à ton emplacement. Il mange à vitesse normale, aussi depuis la main secondaire, et ne mange jamais de chair putréfiée, d'œil d'araignée, de poisson-globe, de fruit de chorus ni de nourriture empoisonnée.
+- Auto Tool (Utilitaire) : pendant que tu mines, tient l'outil le plus rapide de la barre rapide qui donne quand même le bloc (Efficacité comptée, cisailles pour les feuilles et la laine, épée pour les toiles), évite les outils qui vont casser, et revient ensuite à ton emplacement.
+- Inv See (Utilitaire, à lier à une touche) : regarde un joueur pour voir son armure et ce qu'il tient avec durabilité et enchantements (survole pour l'infobulle complète), s'il tient un totem, sa vie, et le contenu d'une boîte de shulker dans sa main. Un serveur n'envoie jamais le reste de l'inventaire d'un autre joueur, donc c'est tout ce qu'un client peut voir.
+# V66
+- Totem auto (Auto Totem, Combat) : garde un totem d'immortalité dans ta main secondaire. Quand un totem éclate, le suivant de ton inventaire y va au tick suivant (Délai pour attendre plus), même avec un coffre ouvert. Options : Remplacer la main secondaire (échanger un bouclier ou de la nourriture, ou seulement remplir une main vide), Sous la vie (seulement quand tu es bas), Utiliser la barre rapide, et des Alertes qui te disent quand un totem éclate, combien il en reste, et quand tu n'en as plus. La liste des modules montre combien de totems tu portes.
+# V65
+- Repères aux coordonnées : la liste des repères (Points de repère > Ajouter aux coordonnées, ou Ouvrir la liste) a une case pour X Y Z. Tape 120 64 -300, ou seulement X et Z (120 -300) pour garder ta hauteur, ou ~ pour ta propre position (~ ~10 ~ est 10 blocs au-dessus de toi). Coller une ligne comme celle de F3 (XYZ: 120.5 / 64 / -300.2) ou un message du chat marche aussi. Laisse-la vide pour enregistrer le repère là où tu es, comme avant.
+# V64
+- Le bot de duel joue maintenant au PvP aux cristaux (Entraînement > Mode : Duel) : il pose des cristaux de l'End là où ils te font le plus mal et lui le moins, les casse avec la même portée et les mêmes règles que toi, cale ses explosions sur la fin de ton temps d'invulnérabilité, casse tes cristaux, mange des pommes dorées et remet un totem dans sa main secondaire après un éclatement.
+- Son niveau de jeu dépend du Niveau du bot. Débutant réagit en 0,7 s, clique lentement et juge mal les explosions ; Combattant, Vétéran et Élite deviennent plus rapides et plus précis (Élite est proche d'un bon joueur classé) ; Cauchemar réagit au tick suivant, clique à chaque tick, calcule chaque explosion exactement et remet un totem en un tick, plus vite qu'un humain ne peut jouer. Chaque niveau porte du diamant ou du netherite avec Protection contre les explosions et a 2 ou 3 totems : la différence est dans la façon de jouer.
+- Le kit contient 64 cristaux de l'End (Entraînement > Donner les cristaux). La clémence (manche perdue sous la Vie de clémence) attend maintenant tant que tu as un totem, pour pouvoir continuer après un éclatement.
+- Les duels se jouent toujours en difficulté Normale (la tienne revient quand tu quittes l'Entraînement) : en Difficile tu prends 50 % de dégâts d'explosion en plus et pas le bot, ce qui rendrait chaque niveau bien plus fort.
+- Corrigé : en V63 le bot avait une vie de plus que ce qui était affiché (le jeu utilisait le totem dans sa main, puis le bot « éclatait » encore une fois).
+# V63
+- Les bots de duel de l'entraînement ont maintenant des niveaux de difficulté (Entraînement > Niveau du bot) : Débutant, Combattant, Vétéran, Élite et Cauchemar changent la vie, les dégâts, la vitesse, la résistance au recul, l'épée et l'armure du bot (jusqu'au netherite enchanté), le nombre de totems qu'il fait éclater, et la fréquence du TNT autour de toi. Perso garde les anciens réglages manuels.
+- Le bot fait vraiment éclater des totems : quand il devrait mourir, il brille de l'effet du totem, retrouve la moitié de sa vie et continue, jusqu'à ce qu'il n'en ait plus (le totem dans sa main disparaît avec le dernier).
+- Niveau adaptatif : le bot devient plus fort après 3 victoires de suite et plus faible après 2 défaites de suite.
+# V62
+- Le raccourci Ctrl+Espace (qui ouvrait la barre de recherche rapide en jeu) est supprimé.
+# V61
+- Le reste de l'écran en jeu dans le style néon (Interface > HUD stylisé) : le chat (lignes en verre sombre avec un bord lumineux, barre de saisie allumée), la liste des joueurs, le tableau des scores, les barres de boss (remplissage coloré avec des crans), la barre d'expérience et les notifications (progrès, messages système, recettes).
+- Coffres, inventaires et établis : le panneau gris prend une teinte bleu acier sous le cadre lumineux.
+- L'écran titre t'indique quand une mise à jour t'attend (« ZenClient V62 est prêt : il s'installe quand tu fermes le jeu »). La première recherche de mise à jour a lieu 8 secondes après le lancement.
+- Les connexions et les transferts de serveur sont chronométrés dans le journal du jeu (cherche « [ZenClient] ») : l'étape de connexion, les écrans dans l'ordre, et pour chaque image longue la part du ramasse-miettes et la limite d'images par seconde active.
+# V60
+- Tous les menus partagent maintenant le style néon : les listes (mondes, serveurs, packs de ressources, options, touches, langues) sont en verre sombre avec des lignes de balayage, des séparateurs lumineux et une barre de sélection ; les champs de texte s'allument avec une lumière qui court quand tu écris dedans ; les cases à cocher, les onglets et les barres de défilement suivent (Interface > Éléments stylisés).
+- Les options, les progrès, les statistiques et les autres menus que tu ouvres dans un monde reçoivent le fond sombre avec des lignes de balayage, une grille et des lumières qui dérivent du menu pause (Interface > Fond des menus). Les coffres, inventaires et établis reçoivent un cadre lumineux avec des crochets et une lumière qui court en haut.
+# V59
+- Correction du panneau du menu pause, qui sortait en grosse plaque turquoise opaque : c'est maintenant du verre sombre et transparent avec un fin cadre lumineux. Même correction pour la barre rapide et la surbrillance dans les inventaires.
+# V58
+- Le menu pause dans le style de ZenClient : le ciel éblouissant est teinté en sombre, des lignes de balayage et une bande lumineuse descendent, une grille défile au sol, des lumières montent, les bords brillent, et un panneau de verre aux lumières qui courent sur son cadre s'ouvre derrière les boutons (Interface > Fond de la pause).
+# V57
+- ZenClient peut se mettre à jour tout seul. Dépose un jar zenclient plus récent dans le dossier de mise à jour (Interface > Dossier de mise à jour, C:\Users\Luffy\ZenClientUpdates par défaut) et il est installé à la fermeture du jeu ; l'ancien jar est gardé dans config/zenclient/update/backup. Interface > Mise à jour auto la désactive, Chercher une mise à jour cherche tout de suite. Dawn ne montre sa flèche de mise à jour que pour les mods de Modrinth, ZenClient y apparaît donc en Custom.
+# V56
+- La barre rapide dans le style des menus : verre sombre, une lumière qui la traverse, et un cadre de sélection qui glisse d'une case à l'autre (Interface > Barre rapide néon).
+- Inventaires et coffres : la surbrillance sous la souris glisse d'une case à l'autre avec des crochets qui respirent, et une ligne de balayage dessine l'écran à son ouverture, comme pour le menu pause (Interface > Inventaire animé).
+# V55
+- Écrans de chargement : le maintien attend maintenant que le jeu ait cessé de saccader (3 secondes au plus) avant le flash blanc, au lieu d'une durée fixe. Interface > Maintien du chargement est maintenant la durée minimale. Le chargement et l'arrivée sont chronométrés dans le journal du jeu (cherche "[ZenClient]").
+# V54
+- Écrans de chargement : l'animation continue maintenant un instant (Interface > Maintien du chargement, 1 seconde par défaut) une fois le monde prêt, pour que le monde finisse de charger derrière elle. L'animation se termine par un flash blanc et l'écran se ferme derrière lui, l'arrivée ne saccade donc plus.
+# V53
+- De retour depuis la version précédente : Aim Assist, Trigger Bot et Anchor Aura (nouvel onglet Combat), Vente auto (nouvel onglet Utilitaire), ESP des trous et ESP des tunnels (Rendu).
+- Trigger Bot utilise Z (B est la touche des points de passage ici). Aim Assist utilise R, Vente auto utilise V.
+- L'entraînement donne maintenant un vrai kit : ancres et pierre lumineuse, armure en netherite enchantée (Explosion ou Protection), totems, une épée, de l'obsidienne et des pommes dorées. Seuls ces objets sont repris, et ta propre armure est remise en partant, même si tu meurs dans l'arène.
+- Bouton Sécurités dans le bas du menu : un seul interrupteur pour les limites des modules (dégâts sur toi d'Anchor Aura, objets gardés et verrou serveur de la vente auto).
+- Info HUD : ta hauteur (Y), ou X Y Z.
+- ESP des joueurs et HUD d'armure : les icônes d'équipement sont dessinées sans la brillance d'enchantement par défaut (plus rapide), avec une portée de l'équipement pour l'ESP des joueurs.
+# V52
+- Boutons et curseurs néon dans tous les menus du jeu : panneaux de verre aux coins coupés, bord qui s'allume, reflet qui traverse le bouton, crochets qui se resserrent au survol.
+- Transitions des menus : une ligne de balayage dévoile chaque nouveau menu, avec un court glitch.
+- Le logo de l'écran titre flotte en profondeur avec la souris, glitche quand la souris est dessus, et un clic le fait exploser en points qui reviennent en place.
+- En sortant d'un écran de chargement vers un monde : le tunnel s'ouvre autour de toi dans un flash blanc.
+# V51
+- Fond des menus : halo néon sur les lignes, étoiles sur trois plans, une traînée et des étincelles derrière la souris, le noyau lance des éclairs vers le curseur quand il s'approche, et les lignes du sol ondulent au passage des ondes.
+- Maintiens le clic sur le fond pour charger une onde de choc plus forte ; une onde sur le noyau le fait surchauffer.
+- Un HUD holographique dans les coins des menus : horloge, relevés et un petit radar.
+- Démarrage : l'écran s'allume comme une vieille télé, le logo se verrouille avec une onde de choc et une secousse, des paquets de données volent jusqu'à la barre d'énergie.
+- Écrans de chargement : un tunnel en fil de fer, des couleurs qui se séparent et une vue qui tremble en hyper-vitesse (avec la vitesse affichée), un clic envoie une impulsion dans le tunnel, des astuces défilent.
+# V50
+- Nouvel écran de démarrage : le logo s'assemble à partir de points éparpillés, un journal de démarrage s'écrit, une barre d'énergie se remplit, sur une scène cyberespace vivante.
+- Nouveau fond des menus (Cyberespace) : un couloir néon, un noyau en fil de fer qui tourne, des flux de données et un réseau de points. Il suit la souris, les points tournent autour du curseur, un clic envoie une onde de choc.
+- Nouveaux écrans de chargement : un tunnel en hyper-vitesse dirigé par la souris (maintiens le clic pour accélérer), un anneau de progression autour de la carte des chunks, aux couleurs du portail que tu prends.
+- Interface > Fond des menus (Cyberespace, Synthwave ou tes captures), Fond interactif, Animation de chargement.
+# V49
+- Historique des serveurs : les serveurs rejoints, le temps passé et les visites ; clic pour y retourner (bouton sur l'écran titre, ou Interface > Historique des serveurs).
+- Carte explorée (M) : chaque chunk que tu as vu, par serveur et par dimension, avec tes points de passage. Glisser, zoom, Espace pour revenir sur toi.
+- Statut Discord : montre que tu joues sur ton profil Discord (il faut ton propre ID d'application Discord ; désactivé par défaut).
+- Fond de l'écran titre : tes propres captures d'écran, qui zooment doucement et se fondent l'une dans l'autre (Interface > Fond de l'écran titre).
+- Nouveau succès : Cartographe.
+# V48
+- Succès : 17 succès ZenClient à débloquer, avec une notification (Interface > Succès).
+- Récap de session : quand tu quittes un monde ou un serveur, ce que tu as fait (temps, distance, blocs, créatures, morts...).
+- Mode photo (F6) : sans HUD, filtres, vignette, bandes cinéma, grille, zoom à la molette, Espace pour la photo.
+- Replay : un fantôme de toi refait tes dernières secondes.
+- Deux secrets sont cachés dans le menu...
+# V47
+- Musique du menu : une boucle synthwave sur l'écran titre et les menus (curseur Musique ; Interface > Musique du menu).
+- Packs de sons pour l'interface : Néon, Doux, Rétro (8-bit) ou Minecraft (Interface > Pack de sons).
+# V46
+- Menu pause : le logo néon et un résumé de la session (temps de jeu, serveur, position, ping, FPS).
+- Écran de mort : où tu es mort, avec des bords rouges.
+- Écran de connexion : le logo, une roue qui tourne, le nom du serveur et le temps écoulé.
+- Écran de déconnexion : un bouton pour rejoindre le serveur, et un compte à rebours au choix qui rejoint tout seul (Interface > Reconnexion auto).
+- Le monde est flouté derrière les inventaires et les coffres.
+- Info-bulles aux couleurs du thème du menu.
+# V45
+- Style des ESP (onglet Style) : boîtes, coins, boîtes remplies transparentes ou lueur ; les nouvelles cibles apparaissent en fondu ; traceurs en dégradé.
+- Cosmétiques (toi seul les vois) : traînée derrière toi, aura à tes pieds, auréole, cape ZenClient, ta couleur de coup.
+- Ambiance : aurores boréales dans le ciel de nuit, fondu avec le nom de la dimension, éclat de lumière quand une créature que tu frappes meurt.
+- Objet en main : déplace et redimensionne les objets dans tes mains.
+- Physique des objets : les objets au sol sont posés à plat.
+- Zoom fluide, et la molette zoome plus pendant le zoom.
+# V44
+- Éditeur du HUD (Interface > Disposer le HUD) : glisse chaque élément, molette pour la taille, clic droit pour le remettre.
+- Touches : déplacements, boutons de la souris avec les clics par seconde, barre d'espace.
+- Bande de boussole en haut de l'écran, avec tes points de passage et leur distance.
+- HUD de combat : arc rouge du côté d'où vient un coup, marques de coup avec un clic.
+- Ton propre viseur : forme, couleur, taille, écart qui s'ouvre quand tu bouges, recharge de l'attaque.
+- Barre de vie à la place des cœurs, et bords rouges qui battent quand ta vie est basse.
+- Graphe FPS avec ta vitesse, et logo ZenClient animé.
+- Liste des modules : les noms glissent à l'entrée et à la sortie, arc-en-ciel au choix.
+- Notifications avec une icône, une barre de temps, et des cartes qui glissent à leur place.
+- Police pixel carrée au choix pour le HUD (Interface > Police du HUD).
+# V43
+- Menu animé : ouverture avec zoom et glitch, cartes qui arrivent en cascade, interrupteurs à ressort avec étincelles.
+- Lumière qui suit la souris sur le bord des cartes, et pointeur néon.
+- Thème RGB qui change de couleur en continu (bouton THÈME).
+- Sons d'interface et sons d'activation des modules.
+- Favoris : étoile sur chaque carte et onglet Favoris.
+- Profils (PvP, Minage, Construction, Exploration...) et codes de partage à copier-coller.
+- Barre de recherche rapide en jeu : Ctrl+Espace.
+- Raccourcis avec Ctrl, Maj ou Alt (Ctrl+H...).
+- Glisse une carte pour la déplacer, et vue en liste compacte.
+- Visite guidée du menu à la première ouverture.
+# V42
+- Écran de démarrage animé : le logo néon s'écrit tout seul, avec une barre de progression.
+- Son de démarrage quand l'écran titre apparaît.
+- Écran titre redessiné : soleil rayé, grille néon qui défile, étoiles.
+- Petites touches de saison : neige l'hiver, braises à Halloween, lucioles l'été.
+- Salutation selon l'heure et une astuce qui change sous le logo.
+- Bouton pour rejoindre le dernier serveur depuis l'écran titre.
+- Cet écran « Quoi de neuf » après chaque mise à jour.
+- Nouvel onglet Style avec le module Interface pour tout régler ou tout couper.
+# V41
+- Bouton TOUT COUPER en haut du menu, et RÉTABLIR pour rallumer les mêmes modules.
+# V40
+- Lag Meter : TPS du serveur dans Info HUD, alerte quand il rame ou ne répond plus.
+# V39
+- X-Ray, Cave Finder, New Chunks, Logout Spots, Radar, Chest Memory, No Render, Freelook, Zoom, Light Overlay, Armor HUD et Pearl Tracker.
+# V38
+- Entity ESP, Item ESP et Fullbright.

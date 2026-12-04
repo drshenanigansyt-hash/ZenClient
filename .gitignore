@@ -1,0 +1,22 @@
+# Paths are anchored with a leading slash: src/.../zenclient/build/ is a source package.
+
+# Gradle cache (the build folder itself is redirected to %LOCALAPPDATA%\zenclient-build)
+/.gradle/
+/build/
+
+# Release output (jars, exe), copied next to the older releases in OneDrive
+/dist/
+
+# Dev game and logs
+/run/
+/logs/
+
+# Test host project (tools/late-host) outputs
+/tools/late-host/.gradle/
+/tools/late-host/build/
+/tools/late-host/run/
+
+# IDE
+/.idea/
+*.iml
+/.vscode/

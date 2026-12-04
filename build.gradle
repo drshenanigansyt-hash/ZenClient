@@ -1,0 +1,184 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+// OneDrive locks files while it syncs, which breaks Gradle's build folder: build outside it
+if (System.getenv('LOCALAPPDATA')) {
+    layout.buildDirectory = file("${System.getenv('LOCALAPPDATA')}/zenclient-build")
+}
+
+repositories { mavenCentral() }
+
+loom {
+    // Same as the original jars: mixin targets are remapped in place, no refmap
+    mixin { useLegacyMixinAp = false }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar { from('LICENSE') { rename { "${it}_${project.base.archivesName.get()}" } } }
+
+// The ZenClient Launcher (src/launcher): a plain Java program next to the jars, not part of the mod.
+// It borrows CompanionServer from the mod's sources and bundles Gson into one runnable jar.
+sourceSets {
+    launcher {
+        java {
+            srcDirs = ['src/launcher/java', 'src/main/java']
+            include 'fr/allan/zenclient/launcher/**', 'fr/allan/zenclient/util/CompanionServer.java'
+        }
+        // its own page, plus the Companion page it shows in its Companion tab
+        resources {
+            srcDirs = ['src/launcher/resources', 'src/main/resources']
+            include 'zenclient-launcher/**', 'assets/zenclient/companion/index.html'
+        }
+    }
+}
+
+dependencies {
+    launcherImplementation 'com.google.code.gson:gson:2.13.2'
+}
+
+// The late injector's agent (src/agent): loads ZenClient into a game that is already running. A plain Java agent jar
+// with its own copy of ASM; the ZenClient jar itself is passed to it when it is attached (see CLAUDE.md, Late injector).
+sourceSets {
+    agent {
+        java { srcDirs = ['src/agent/java'] }
+    }
+}
+
+dependencies {
+    agentImplementation 'org.ow2.asm:asm:9.9'
+    agentImplementation 'org.ow2.asm:asm-tree:9.9'
+    agentImplementation 'org.ow2.asm:asm-analysis:9.9'
+}
+
+tasks.register('agentJar', Jar) {
+    archiveFileName = 'ZenClient Agent.jar'
+    destinationDirectory = layout.buildDirectory.dir('agent')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from sourceSets.agent.output
+    from({ configurations.agentRuntimeClasspath.collect { zipTree(it) } }) { exclude 'META-INF/**', 'module-info.class' }
+    manifest {
+        attributes 'Agent-Class': 'fr.allan.zenclient.agent.LateAgent',
+                   'Can-Retransform-Classes': 'true',
+                   'Can-Redefine-Classes': 'true',
+                   'Main-Class': 'fr.allan.zenclient.agent.Attach'
+    }
+}
+
+// A trimmed Java made from the JDK that runs this build, carried inside the launcher: Dawn's own Java is a JRE and cannot
+// attach, so a PC without a JDK can still inject. It also holds what the launcher itself needs (desktop, http, sql for
+// Gson, crypto for HTTPS to Modrinth), so "ZenClient Launcher.bat" can start the launcher with it on a PC with no Java 21.
+tasks.register('attachRuntime', Exec) {
+    def out = layout.buildDirectory.dir('attach-runtime/java')
+    outputs.dir(out)
+    doFirst {
+        delete out
+        commandLine(new File(System.getProperty('java.home'), 'bin/jlink.exe').path, '--add-modules',
+            'java.base,jdk.attach,java.desktop,java.net.http,java.sql,java.compiler,jdk.crypto.ec,jdk.crypto.mscapi,jdk.charsets,jdk.zipfs',
+            '--strip-debug', '--no-header-files', '--no-man-pages', '--compress', 'zip-9', '--output', out.get().asFile.path)
+    }
+}
+
+tasks.register('attachRuntimeZip', Zip) {
+    archiveFileName = 'attach-java.zip'
+    destinationDirectory = layout.buildDirectory.dir('attach-runtime')
+    from tasks.named('attachRuntime')
+}
+
+tasks.register('launcherJar', Jar) {
+    // the injector's agent and Java travel inside the launcher, for a PC that only got the launcher
+    from(tasks.named('agentJar')) { into 'bundled'; rename { 'agent.jar' } }
+    from(tasks.named('attachRuntimeZip')) { into 'bundled' }
+    archiveFileName = 'ZenClient Launcher.jar'
+    destinationDirectory = layout.buildDirectory.dir('launcher')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from sourceSets.launcher.output
+    from({ configurations.launcherRuntimeClasspath.collect { zipTree(it) } }) { exclude 'META-INF/**' }
+    manifest { attributes 'Main-Class': 'fr.allan.zenclient.launcher.Launcher' }
+}
+
+// ZenClient Launcher.exe (launcher/exe/LauncherExe.cs): a small Windows program, compiled with the C# compiler that comes
+// with Windows, that carries the launcher jar inside it and starts it with a Java 21+ it finds on the computer.
+// ZenClient Quick Play.exe is the same program built with QUICK defined: it opens the compact Quick Play window.
+def windowsExe(String name, String exeName, String icon, List<String> defines) {
+    tasks.register(name, Exec) {
+        def jar = tasks.named('launcherJar').flatMap { it.archiveFile }
+        def out = layout.buildDirectory.file("launcher/${exeName}")
+        inputs.files(jar)
+        inputs.dir('launcher/exe')
+        outputs.file(out)
+        doFirst {
+            commandLine(["${System.getenv('WINDIR')}\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe",
+                '/nologo', '/target:winexe', '/optimize+', '/platform:anycpu',
+                "/out:${out.get().asFile}",
+                "/win32icon:${file("launcher/exe/${icon}")}",
+                "/resource:${jar.get().asFile},launcher.jar",
+                '/r:System.Windows.Forms.dll'] + defines.collect { "/define:${it}" } + [file('launcher/exe/LauncherExe.cs').path])
+        }
+    }
+}
+windowsExe('launcherExe', 'ZenClient Launcher.exe', 'zenclient.ico', [])
+windowsExe('quickPlayExe', 'ZenClient Quick Play.exe', 'quickplay.ico', ['QUICK'])
+
+// The finished, playable jar is copied to dist/ and, as zenclient-V<n>.jar like the older releases,
+// to the ZenClient folder in OneDrive above the sources
+tasks.register('dist', Copy) {
+    // the copies in doLast must run again when only the launcher or the Companion's files changed
+    inputs.files(tasks.named('launcherExe'), tasks.named('quickPlayExe'), tasks.named('agentJar'), tasks.named('launcherJar'))
+    inputs.files('launcher/ZenClient Launcher.bat', 'launcher/ZenClient Quick Play.bat')
+    inputs.dir('companion')
+    from remapJar
+    into 'dist'
+    doLast {
+        copy {
+            from tasks.named('launcherExe')
+            from tasks.named('quickPlayExe')
+            // the plain jar and the .bat that starts it on any PC (it finds a Java 21+ or uses the one inside the jar)
+            from tasks.named('launcherJar')
+            from 'launcher/ZenClient Launcher.bat'
+            from 'launcher/ZenClient Quick Play.bat'
+            into '..'
+        }
+        copy {
+            from remapJar
+            into '..'
+            rename { "zenclient-V${project.mod_version.tokenize('.')[1]}.jar" }
+        }
+        // the agent that injects ZenClient into a running game, next to the jars
+        copy {
+            from tasks.named('agentJar')
+            into '..'
+        }
+        // the launcher that opens the Companion window, next to the jars
+        copy {
+            from 'companion'
+            into '..'
+        }
+    }
+}
+build.finalizedBy 'dist'

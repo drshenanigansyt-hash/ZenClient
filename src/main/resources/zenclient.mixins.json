@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "fr.allan.zenclient.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["CameraMixin", "ClientInputAccessor", "KeyboardInputMixin", "EntityMixin", "PlayerMixin", "MinecraftMixin", "GameRendererMixin", "LightTextureMixin", "FogRendererMixin", "WeatherEffectRendererMixin", "GuiMixin", "ScreenEffectRendererMixin", "ClientPacketListenerMixin", "LoadingOverlayMixin", "ScreenMixin", "TitleScreenMixin", "KeyMappingMixin", "MultiPlayerGameModeMixin", "OverlayTextureAccessor", "AvatarRendererMixin", "ItemInHandRendererMixin", "ItemEntityRendererMixin", "MouseHandlerMixin", "ConnectScreenMixin", "TooltipRenderUtilMixin", "LevelLoadingScreenMixin", "AbstractButtonMixin", "AbstractWidgetAccessor", "AbstractSliderButtonMixin", "MinecraftInvoker", "ContainerScreenMixin", "PauseScreenMixin", "ListStyleMixin", "ScrollbarStyleMixin", "EditBoxStyleMixin", "CheckboxStyleMixin", "TabButtonStyleMixin", "ChatStyleMixin", "ChatScreenStyleMixin", "TabListStyleMixin", "SidebarStyleMixin", "BossBarStyleMixin", "XpBarStyleMixin", "ToastStyleMixin", "JoinTimingMixin", "LivingEntityAccessor", "HeightRangePlacementAccessor", "NoiseFillInvoker", "BiomeManagerAccessor", "SoundManagerMixin", "EntityBoundSoundInstanceAccessor", "ContainerScreenAccessor", "FontMixin", "DebugCoordsMixin"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

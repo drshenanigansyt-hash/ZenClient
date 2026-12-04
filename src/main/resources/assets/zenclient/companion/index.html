@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZenClient Companion</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%23ff2e97'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M9 10h14l-14 12h14' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0f;
+  --side: #0d0d13;
+  --panel: #121219;
+  --panel2: #18181f;
+  --hover: #1c1c25;
+  --line: rgba(255, 255, 255, 0.06);
+  --line2: rgba(255, 255, 255, 0.1);
+  --text: #ececf2;
+  --muted: #9393a6;
+  --faint: #66667a;
+  --accent: #7c5cff;
+  --accent2: #ff2e97;
+  --good: #3ddc97;
+  --warn: #ffb547;
+  --bad: #ff5c7c;
+  --radius: 12px;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #272733; border-radius: 10px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- frame: sidebar, top bar, status bar ---------- */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); height: 100vh; }
+.side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 14px 12px 12px; min-height: 0; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 16px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.brand .logo { width: 38px; height: 38px; border-radius: 11px; flex: none; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: grid; place-items: center; box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 45%, transparent); }
+.brand .logo svg { width: 20px; height: 20px; }
+.brand b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.brand small { display: block; color: var(--faint); font-size: 10px; letter-spacing: 0.16em; font-weight: 650; }
+.sec { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); font-weight: 650; padding: 14px 10px 6px; }
+.navb {
+  display: flex; align-items: center; gap: 11px; width: 100%; margin-bottom: 2px;
+  padding: 8px 10px; border: 1px solid transparent; border-radius: 10px;
+  background: none; color: var(--muted); font-weight: 550; cursor: pointer; text-align: left;
+}
+.navb:hover { background: var(--hover); color: var(--text); }
+.navb.on { background: color-mix(in srgb, var(--accent) 13%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 38%, transparent); color: var(--text); }
+.navb .n { margin-left: auto; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.navb.on .n { color: var(--muted); }
+.side-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+kbd { margin-left: auto; font: 10.5px var(--mono); color: var(--faint); border: 1px solid var(--line2); border-radius: 5px; padding: 1px 5px; }
+.me { display: flex; align-items: center; gap: 10px; padding: 8px 9px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+.me .who { min-width: 0; }
+.me b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me small { display: block; color: var(--faint); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mainc { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.top { display: flex; align-items: center; gap: 14px; padding: 11px 22px; border-bottom: 1px solid var(--line); min-height: 58px; }
+.crumb { display: flex; align-items: center; gap: 9px; font-weight: 600; white-space: nowrap; }
+.crumb svg { color: var(--muted); }
+.searchbox { margin-left: auto; display: flex; align-items: center; gap: 9px; width: min(340px, 38vw); padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line2); }
+.searchbox:focus-within { border-color: var(--accent); }
+.searchbox input { flex: 1; min-width: 0; background: none; border: 0; outline: none; }
+.searchbox svg { width: 16px; height: 16px; color: var(--faint); }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line2); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+.dot.on { background: var(--good); box-shadow: 0 0 10px var(--good); }
+.dot.off { background: var(--bad); }
+main { flex: 1; overflow: auto; padding: 22px 26px 26px; min-height: 0; }
+main.map { padding: 0; overflow: hidden; }
+.status { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); background: var(--side); }
+.status span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.view { display: none; }
+.view.on { display: block; animation: rise 0.2s ease; }
+@keyframes rise { from { transform: translateY(5px); } }
+#map.view.on { display: flex; height: 100%; position: relative; }
+
+/* ---------- page headings ---------- */
+.eyebrow { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); font-weight: 650; }
+.titlerow { display: flex; align-items: baseline; gap: 14px; margin: 3px 0 16px; flex-wrap: wrap; }
+.titlerow h1 { margin: 0; font-size: 28px; font-weight: 750; letter-spacing: -0.02em; }
+.titlerow .sub { color: var(--muted); font-size: 13px; }
+
+/* ---------- module library ---------- */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.fbtn { padding: 7px 16px; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); color: var(--muted); font-weight: 600; cursor: pointer; }
+.fbtn:hover { color: var(--text); }
+.fbtn.on { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 40%, transparent); }
+.fsel { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); color: var(--text); font-weight: 600; outline: none; min-width: 170px; }
+.mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 12px; }
+.mcard { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 9px; transition: border-color 0.15s, background 0.15s; min-width: 0; }
+.mcard:hover { border-color: var(--line2); }
+.mcard.on { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--panel)), var(--panel) 70%); }
+.mtop { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.micon { width: 32px; height: 32px; border-radius: 9px; flex: none; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); color: color-mix(in srgb, var(--accent) 65%, #fff); }
+.micon svg { width: 17px; height: 17px; }
+.mname { flex: 1; min-width: 0; font-weight: 650; }
+.mname span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mname small { display: block; font-weight: 500; font-size: 11.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mdesc { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; min-height: 36px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mset { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel2); color: var(--muted); font-size: 12px; cursor: pointer; }
+.mset:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.mset svg { width: 14px; height: 14px; }
+.mset.none { cursor: default; opacity: 0.55; }
+.mset.none:hover { color: var(--muted); border-color: var(--line2); }
+.star { width: 32px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel2); color: var(--faint); cursor: pointer; }
+.star:hover { color: var(--text); }
+.star svg { width: 16px; height: 16px; }
+.star.on { color: #ffcf5c; border-color: rgba(255, 207, 92, 0.4); }
+.star.on svg { fill: #ffcf5c; }
+.none-found { color: var(--faint); padding: 30px 0; text-align: center; grid-column: 1 / -1; }
+
+/* switch */
+.switch { position: relative; display: inline-block; vertical-align: middle; width: 36px; height: 20px; flex: none; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.switch i { position: absolute; inset: 0; border-radius: 999px; background: #2a2a36; transition: background 0.15s; }
+.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #c9c9d6; transition: transform 0.15s, background 0.15s; }
+.switch input:checked + i { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.switch input:checked + i::after { transform: translateX(16px); background: #fff; }
+.switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switch input:disabled { cursor: not-allowed; }
+.switch input:disabled + i { opacity: 0.45; }
+
+/* ---------- settings panel (slides in from the right) ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 29; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(450px, 100vw); background: var(--side); border-left: 1px solid var(--line2); box-shadow: -20px 0 60px rgba(0, 0, 0, 0.5); transform: translateX(105%); transition: transform 0.22s ease; z-index: 30; display: flex; flex-direction: column; }
+.drawer.on { transform: none; }
+.dhead { display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px; border-bottom: 1px solid var(--line); }
+.dhead .micon { width: 40px; height: 40px; border-radius: 11px; }
+.dhead .micon svg { width: 20px; height: 20px; }
+.dhead h2 { margin: 0; font-size: 17px; }
+.dhead small { color: var(--faint); font-size: 12px; }
+.x { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel); color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.x:hover { color: var(--text); }
+.x svg { width: 16px; height: 16px; }
+.dbody { flex: 1; overflow: auto; padding: 4px 18px 18px; }
+.ddesc { color: var(--muted); margin: 12px 0 4px; font-size: 13px; }
+.dinfo { display: inline-block; margin-top: 8px; font-size: 12px; padding: 3px 9px; border-radius: 7px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-variant-numeric: tabular-nums; }
+.set { padding: 13px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; }
+.set:last-child { border-bottom: 0; }
+.set label { font-weight: 600; font-size: 13px; }
+.set .help { grid-column: 1 / -1; color: var(--faint); font-size: 12px; margin-top: -2px; }
+.set .wide { grid-column: 1 / -1; }
+.set input[type=text], .set textarea, .set select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel); outline: none; }
+.set textarea { min-height: 70px; resize: vertical; font-family: var(--mono); font-size: 12px; }
+.set input:focus, .set textarea:focus, .set select:focus { border-color: var(--accent); }
+.range { display: flex; align-items: center; gap: 12px; }
+.range input { flex: 1; accent-color: var(--accent); }
+.range output { min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12.5px; padding: 3px 7px; border-radius: 6px; background: var(--panel2); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+.seg button { border: 0; background: none; padding: 5px 10px; border-radius: 7px; cursor: pointer; color: var(--muted); font-size: 13px; }
+.seg button.on { background: var(--accent); color: #fff; }
+.btn { padding: 7px 14px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 18%, transparent); cursor: pointer; font-weight: 600; }
+.btn:hover { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.set input[type=color] { width: 48px; height: 30px; padding: 0; border: 1px solid var(--line2); border-radius: 8px; background: none; cursor: pointer; }
+.readonly .set input, .readonly .set select, .readonly .set textarea, .readonly .set button, .readonly .seg button { pointer-events: none; opacity: 0.55; }
+
+/* ---------- quick switch (Ctrl+K) ---------- */
+.palette { position: fixed; inset: 0; z-index: 40; display: none; justify-items: center; align-items: start; padding-top: 12vh; background: rgba(0, 0, 0, 0.5); }
+.palette.on { display: grid; }
+.pbox { width: min(540px, 92vw); background: var(--side); border: 1px solid var(--line2); border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); overflow: hidden; animation: rise 0.15s ease; }
+.pin { display: flex; gap: 10px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.pin svg { color: var(--faint); }
+.pin input { flex: 1; background: none; border: 0; outline: none; font-size: 15px; }
+.plist { max-height: 380px; overflow: auto; padding: 6px; }
+.pitem { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 9px; cursor: pointer; }
+.pitem .micon { width: 28px; height: 28px; border-radius: 8px; }
+.pitem .micon svg { width: 15px; height: 15px; }
+.pitem.sel { background: var(--hover); }
+.pitem small { color: var(--faint); margin-left: 4px; }
+.pitem .state { margin-left: auto; font-size: 12px; color: var(--faint); font-weight: 600; }
+.pitem .state.on { color: var(--good); }
+.phint { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); }
+
+/* ---------- dashboard and flipper ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; gap: 12px; align-items: center; min-width: 0; }
+.stat .micon { width: 38px; height: 38px; border-radius: 10px; }
+.stat .micon svg { width: 19px; height: 19px; }
+.stat b { display: block; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat span { color: var(--muted); font-size: 12px; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
+.card h2 { margin: 0; font-size: 15px; font-weight: 650; display: flex; align-items: center; gap: 10px; }
+.card h2 .micon { width: 28px; height: 28px; border-radius: 8px; }
+.card h2 .micon svg { width: 15px; height: 15px; }
+.card h3 { margin: 18px 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--faint); font-weight: 650; }
+.spacer { flex: 1; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.kpis.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kpi { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; min-width: 0; }
+.kpi .label { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi .value { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { height: 5px; border-radius: 3px; background: var(--line2); margin-top: 8px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; }
+.activity { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); }
+.activity .spin { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: pulse 1.4s ease-in-out infinite; flex: none; }
+.activity.idle .spin { background: var(--faint); box-shadow: none; animation: none; }
+@keyframes pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 3px 9px; border-radius: 999px; font-size: 12px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+.chip.accent { color: var(--text); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+button.chip { cursor: pointer; }
+button.chip:hover { border-color: var(--bad); color: var(--text); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; color: var(--faint); font-weight: 600; }
+td.num, th.num { text-align: right; }
+tr:last-child td { border-bottom: 0; }
+.empty { color: var(--faint); padding: 8px 0; font-size: 13px; }
+.feed { max-height: 300px; overflow: auto; margin: 8px -6px 0; }
+.feed div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 5px 6px; border-radius: 6px; }
+.feed div:hover { background: var(--panel2); }
+.feed time { color: var(--faint); font-family: var(--mono); font-size: 12px; padding-top: 1px; }
+.coords { font-family: var(--mono); font-size: 18px; margin-top: 10px; letter-spacing: 0.02em; }
+.meter { display: grid; grid-template-columns: 56px 1fr 44px; align-items: center; gap: 10px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+.meter .bar { margin: 0; height: 7px; }
+.meter .bar.hp > i { background: linear-gradient(90deg, #ff5c7c, #ff8a5c); }
+.meter .bar.food > i { background: linear-gradient(90deg, #ffb547, #ffd36b); }
+.meter span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+.muted { color: var(--muted); }
+.link { background: none; border: 0; padding: 0; color: color-mix(in srgb, var(--accent) 70%, #fff); cursor: pointer; font-weight: 600; }
+.link:hover { text-decoration: underline; }
+
+/* Flipper history chart */
+.hist { position: relative; margin-top: 14px; }
+.hist svg { display: block; }
+.hist .axis { fill: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+.hist-tip { position: absolute; top: 0; display: none; pointer-events: none; padding: 8px 11px; border-radius: 10px; font-size: 12.5px; min-width: 180px; z-index: 2; }
+.hist-tip b { font-weight: 650; }
+
+/* ---------- map ---------- */
+#map canvas { flex: 1; display: block; width: 100%; height: 100%; cursor: grab; }
+#map canvas.drag { cursor: grabbing; }
+.overlay { position: absolute; display: flex; gap: 8px; flex-wrap: wrap; }
+.overlay.tl { top: 14px; left: 14px; }
+.overlay.tr { top: 14px; right: 14px; }
+.overlay.bl { bottom: 14px; left: 14px; }
+.glass { background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line2); border-radius: 10px; padding: 7px 10px; backdrop-filter: blur(8px); }
+.glass button { background: none; border: 0; cursor: pointer; color: var(--muted); font-weight: 600; padding: 3px 7px; border-radius: 6px; }
+.glass button:hover { color: var(--text); background: var(--panel2); }
+.glass button.on { color: var(--text); }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); align-items: center; }
+.legend label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.legend input { accent-color: var(--accent); margin: 0; }
+.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.tip { position: absolute; pointer-events: none; display: none; max-width: 280px; font-size: 12.5px; z-index: 2; }
+.tip b { display: block; margin-bottom: 2px; }
+
+.toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; transition: 0.2s; z-index: 50; pointer-events: none; }
+.toast.on { opacity: 1; transform: translateX(-50%); }
+.toast.bad { border-color: color-mix(in srgb, var(--bad) 60%, transparent); }
+
+/* offline */
+.offline { position: fixed; inset: 0; display: none; place-items: center; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(4px); z-index: 60; }
+.offline.on { display: grid; }
+.offline .card { max-width: 440px; text-align: center; }
+.offline h2 { justify-content: center; margin-bottom: 8px; }
+.offline p { color: var(--muted); margin: 6px 0 0; }
+
+/* narrow windows, and inside ZenClient Launcher's Companion tab: the sidebar keeps only its icons */
+@media (max-width: 860px) {
+  .app { grid-template-columns: 64px minmax(0, 1fr); }
+  .lbl, .sec, .navb .n, .me .who, kbd, .brand .name { display: none; }
+  .brand { justify-content: center; padding: 4px 0 14px; }
+  .navb { justify-content: center; padding: 9px 0; }
+  .me { justify-content: center; padding: 6px; }
+  .stats, .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid2 { grid-template-columns: 1fr; }
+  .searchbox { width: auto; flex: 1; }
+}
+body.embed { background: transparent; }
+body.embed .app { grid-template-columns: 64px minmax(0, 1fr); }
+body.embed .lbl, body.embed .sec, body.embed .navb .n, body.embed .me .who, body.embed kbd, body.embed .brand .name { display: none; }
+body.embed .brand { justify-content: center; padding: 4px 0 14px; }
+body.embed .navb { justify-content: center; padding: 9px 0; }
+body.embed .me { justify-content: center; padding: 6px; }
+body.embed .side, body.embed .status { background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14L5 18h14"/></svg></div>
+      <div class="name"><b>ZenClient</b><small>COMPANION</small></div>
+    </div>
+    <div class="sec">Client</div>
+    <button class="navb on" data-view="dash" title="Dashboard"><svg class="i" data-icon="gauge"></svg><span class="lbl">Dashboard</span></button>
+    <button class="navb" data-view="mods" title="Modules"><svg class="i" data-icon="grid"></svg><span class="lbl">Modules</span><span class="n" id="navMods"></span></button>
+    <button class="navb" data-view="flip" title="Auction Flipper"><svg class="i" data-icon="coins"></svg><span class="lbl">Flipper</span></button>
+    <button class="navb" data-view="map" title="Map"><svg class="i" data-icon="map"></svg><span class="lbl">Map</span></button>
+    <div class="sec">Categories</div>
+    <div id="cats"></div>
+    <div class="side-foot">
+      <button class="navb" id="quickBtn" title="Quick switch (Ctrl+K)"><svg class="i" data-icon="bolt"></svg><span class="lbl">Quick switch</span><kbd>Ctrl K</kbd></button>
+      <div class="me" id="me"></div>
+    </div>
+  </aside>
+
+  <section class="mainc">
+    <header class="top">
+      <div class="crumb" id="crumb"></div>
+      <label class="searchbox"><svg class="i" data-icon="search"></svg><input id="search" type="search" placeholder="Search modules or settings…" autocomplete="off"></label>
+      <span class="pill"><span class="dot" id="dot"></span><span id="conn">Connecting…</span></span>
+    </header>
+
+    <main id="main">
+      <!-- DASHBOARD -->
+      <section class="view on" id="dash">
+        <div class="eyebrow">Overview</div>
+        <div class="titlerow"><h1>Dashboard</h1><span class="sub" id="dashSub"></span></div>
+        <div class="stats" id="stats"></div>
+        <div class="grid2">
+          <div class="col">
+            <div class="card" id="dashFlip"></div>
+            <div class="card" id="dashHist"></div>
+            <div class="card"><h2>Flipper activity</h2><div class="feed" id="feed"></div></div>
+          </div>
+          <div class="col">
+            <div class="card" id="player"></div>
+            <div class="card">
+              <h2>Modules on <span class="spacer"></span><button class="link" data-goto="mods" data-filter="on">All</button></h2>
+              <p class="muted" style="margin:6px 0 12px;font-size:12.5px">Click one to switch it off.</p>
+              <div class="chips" id="active"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE LIBRARY -->
+      <section class="view" id="mods">
+        <div class="eyebrow">Module library</div>
+        <div class="titlerow"><h1 id="modTitle">All modules</h1><span class="sub" id="modSub"></span></div>
+        <div class="filters">
+          <button class="fbtn on" data-filter="all">All</button>
+          <button class="fbtn" data-filter="on">Enabled</button>
+          <button class="fbtn" data-filter="fav">Favorites</button>
+          <select class="fsel" id="catSel" aria-label="Category"></select>
+        </div>
+        <div class="mgrid" id="modlist"></div>
+      </section>
+
+      <!-- AUCTION FLIPPER -->
+      <section class="view" id="flip">
+        <div class="eyebrow">Auction Flipper</div>
+        <div class="titlerow"><h1>Flipper</h1><span class="sub" id="flipSub"></span></div>
+        <div class="col">
+          <div class="card" id="flipper"></div>
+          <div class="card" id="history" style="display:none"></div>
+          <div class="card" id="prices"></div>
+        </div>
+      </section>
+
+      <!-- MAP -->
+      <section class="view" id="map">
+        <canvas id="canvas"></canvas>
+        <div class="overlay tl glass legend" id="legend">
+          <label><input type="checkbox" data-layer="stashes" checked><span class="sw" style="background:#ffb547"></span>Stashes</label>
+          <label><input type="checkbox" data-layer="finds" checked><span class="sw" style="background:#3ddc97"></span>Seed Diff finds</label>
+          <label><input type="checkbox" data-layer="waypoints" checked><span class="sw" style="background:#7c5cff;border-radius:50%"></span>Waypoints</label>
+        </div>
+        <div class="overlay tr glass">
+          <button id="zin" title="Zoom in">＋</button>
+          <button id="zout" title="Zoom out">－</button>
+          <button id="follow" class="on" title="Keep you in the middle">Follow me</button>
+        </div>
+        <div class="overlay bl glass muted" id="mapinfo" style="font-size:12px"></div>
+        <div class="tip glass" id="tip"></div>
+      </section>
+    </main>
+
+    <footer class="status">
+      <span><span class="dot" id="stDot"></span><span id="stConn">Connecting…</span></span>
+      <span id="stOn"></span>
+      <span id="stVer"></span>
+    </footer>
+  </section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Module settings"></aside>
+
+<div class="palette" id="palette">
+  <div class="pbox">
+    <div class="pin"><svg class="i" data-icon="search"></svg><input id="pq" placeholder="Switch a module on or off…" autocomplete="off"></div>
+    <div class="plist" id="plist"></div>
+    <div class="phint"><span>↑ ↓ to move</span><span>Enter to switch</span><span>Esc to close</span></div>
+  </div>
+</div>
+
+<div class="toast glass" id="toast"></div>
+<div class="offline" id="offline">
+  <div class="card">
+    <h2>Not connected</h2>
+    <p id="offwhy">Can't reach the game.</p>
+    <p style="font-size:12.5px">It reconnects by itself once Minecraft is running with the Companion module on.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+const TOKEN = decodeURIComponent(location.hash.slice(1));
+// Served by ZenClient Launcher at /companion/: its requests go through the launcher (/api/companion/...), which knows the game's key
+const EMBED = location.pathname.startsWith("/companion");
+const $ = s => document.querySelector(s);
+if (EMBED) document.body.classList.add("embed");
+
+/* ---------- small helpers ---------- */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === false || v == null) continue;
+    if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k in e && typeof v !== "string") e[k] = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid instanceof Node ? kid : String(kid));
+  return e;
+}
+
+const ICONS = {
+  gauge: '<path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 15l4-5"/><path d="M4 19h16"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+  coins: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V6"/><path d="M5 12v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-6"/>',
+  map: '<path d="M9 4L4 6v14l5-2 6 2 5-2V4l-5 2z"/><path d="M9 4v14M15 6v14"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  layout: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/>',
+  brush: '<path d="M15 4l5 5-8 8-5-5z"/><path d="M7 12l-3 3v5h5l3-3"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>',
+  wrench: '<path d="M14.5 5.5a4.5 4.5 0 0 0-5.7 5.7L3.5 16.5l4 4 5.3-5.3a4.5 4.5 0 0 0 5.7-5.7l-2.8 2.8-2.9-.9-.9-2.9z"/>',
+  radar: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/>',
+  wind: '<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+  monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
+};
+function icon(name) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("class", "i");
+  s.innerHTML = ICONS[name] || ICONS.grid;
+  return s;
+}
+document.querySelectorAll("svg[data-icon]").forEach(s => { s.setAttribute("viewBox", "0 0 24 24"); s.innerHTML = ICONS[s.dataset.icon]; });
+
+// a module's icon: from words in its name, else from its category
+const CAT_ICONS = { RENDER: "eye", CAMERA: "camera", HUD: "layout", TRAINING: "target", BUILD: "cube", STYLE: "brush", COMBAT: "shield", UTILITY: "wrench" };
+const WORD_ICONS = [
+  [/companion/i, "monitor"],
+  [/flipper|sell|auction|shop|order/i, "coins"],
+  [/stash|base|seed|sus|leak|reveal|hole|tunnel|probe|finder|diff/i, "radar"],
+  [/map|waypoint|compass/i, "map"],
+  [/esp|tracer|chams|xray|search|outline|glow|bright|nametag|vision/i, "eye"],
+  [/crystal|anchor|aura|totem|duel|practice|bow|hit|reach|trigger|aim/i, "target"],
+  [/fly|speed|sprint|step|elytra|jump|freecam|walk|boat|move/i, "wind"],
+  [/zoom|camera|fov|perspective|cinematic/i, "camera"],
+  [/notification|alert|sound/i, "bell"],
+  [/hud|interface|overlay|keystroke|scoreboard/i, "layout"],
+  [/build|schematic|litematica|place|scaffold|printer/i, "cube"],
+  [/theme|color|style|sky|particle|trail|cape/i, "brush"]
+];
+function moduleIcon(m) {
+  for (const [re, name] of WORD_ICONS) if (re.test(m.name)) return name;
+  return CAT_ICONS[m.category] || "grid";
+}
+const tile = name => h("div", { class: "micon" }, icon(name));
+
+async function api(path, body) {
+  const r = await fetch(EMBED ? path.replace(/^\/api\//, "/api/companion/") : path, {
+    method: body ? "POST" : "GET",
+    headers: body ? { "X-Token": TOKEN, "Content-Type": "application/json" } : { "X-Token": TOKEN },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store"
+  });
+  if (!r.ok) {
+    const e = new Error((await r.text()) || r.statusText);
+    e.status = r.status;
+    throw e;
+  }
+  return r.json();
+}
+
+function money(v) {
+  if (v == null || isNaN(v)) return "—";
+  const a = Math.abs(v);
+  let n = a, s = "";
+  if (a >= 1e9) { n = a / 1e9; s = "B"; } else if (a >= 1e6) { n = a / 1e6; s = "M"; } else if (a >= 1e3) { n = a / 1e3; s = "K"; }
+  return (v < 0 ? "-$" : "$") + (+n.toFixed(2)).toString() + s;
+}
+const tone = v => v > 0 ? "good" : v < 0 ? "bad" : "";
+const release = () => state && state.version ? "V" + state.version.split(".")[1] : "";
+
+let toastTimer;
+function toast(text, bad) {
+  const t = $("#toast");
+  t.textContent = text;
+  t.className = "toast glass on" + (bad ? " bad" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = "toast glass" + (bad ? " bad" : ""), 2600);
+}
+
+// each part is rebuilt only when its data changed, so a button is never swapped out between press and release
+const drawn = {};
+function changed(part, data) {
+  const s = JSON.stringify(data);
+  if (drawn[part] === s) return false;
+  drawn[part] = s;
+  return true;
+}
+
+// favorites are a per-window convenience, kept in this browser only
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem("zc.favorites") || "[]")); } catch (e) {}
+function toggleFav(name) {
+  favs.has(name) ? favs.delete(name) : favs.add(name);
+  try { localStorage.setItem("zc.favorites", JSON.stringify([...favs])); } catch (e) {}
+  const m = modules && modules.find(x => x.name === name);
+  if (m) replaceModule(m);
+  if (filter === "fav") renderModules();
+}
+
+/* ---------- views ---------- */
+const VIEWS = { dash: ["gauge", "Dashboard"], mods: ["grid", "Modules"], flip: ["coins", "Auction Flipper"], map: ["map", "Map"] };
+let view = "dash";
+function show(name) {
+  view = name;
+  document.querySelectorAll(".navb[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === name));
+  $("#main").classList.toggle("map", name === "map");
+  $("#crumb").replaceChildren(icon(VIEWS[name][0]), VIEWS[name][1]);
+  renderCats();
+  if (name === "mods") renderModules();
+  if (name === "map") { resizeMap(); loadMap(); }
+  if (name === "flip") loadPrices(priceItem);
+  if (state) renderView();
+}
+document.querySelectorAll(".navb[data-view]").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.view === "mods") { category = "ALL"; setFilter("all"); }
+  show(b.dataset.view);
+}));
+document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => {
+  category = "ALL";
+  setFilter(b.dataset.filter || "all");
+  show(b.dataset.goto);
+}));
+
+/* ---------- state ---------- */
+let state = null;
+let control = true;
+function setConnected(ok, err) {
+  for (const d of [$("#dot"), $("#stDot")]) d.className = "dot " + (ok ? "on" : "off");
+  $("#conn").textContent = ok ? "Connected" : "Not connected";
+  $("#offline").classList.toggle("on", !ok);
+  if (!ok) {
+    $("#stConn").textContent = "Not connected";
+    $("#offwhy").textContent = EMBED
+      ? "Start Minecraft with the Companion module on (Utility), and it shows up here."
+      : !TOKEN
+      ? "Open this window with ZenClient Launcher, or the Companion module's Open window button."
+      : err && err.status === 401
+        ? "The game restarted the Companion, so this window's key is old. Open it again from the launcher or the Open window button."
+        : "Can't reach the game. Is Minecraft running with the Companion module on?";
+  }
+}
+
+async function pollState() {
+  try {
+    state = await api("/api/state");
+    control = state.control;
+    if (state.accent) document.documentElement.style.setProperty("--accent", state.accent);
+    if (state.accent2) document.documentElement.style.setProperty("--accent2", state.accent2);
+    setConnected(true);
+    renderChrome();
+    renderView();
+  } catch (e) {
+    setConnected(false, e);
+  }
+  setTimeout(pollState, 1000);
+}
+async function pollNow() {
+  try {
+    state = await api("/api/state");
+    renderChrome();
+    renderView();
+  } catch (e) { /* the regular poll reports it */ }
+}
+function renderView() {
+  if (view === "dash") renderDash();
+  else if (view === "flip") renderFlip();
+}
+
+/** Sidebar player card and the status bar. */
+function renderChrome() {
+  const p = state.player;
+  const on = state.active.length;
+  if (changed("chrome", [p && p.name, p && p.server, on, state.version, modules && modules.length])) {
+    $("#me").replaceChildren(
+      h("div", { class: "avatar" }, p ? p.name.charAt(0).toUpperCase() : icon("user")),
+      h("div", { class: "who" }, h("b", null, p ? p.name : "In the menus"), h("small", null, p ? p.server : "Not in a world")));
+    $("#stConn").textContent = "Connected" + (p ? " · " + p.name + " on " + p.server : "");
+    $("#stOn").textContent = on + (on === 1 ? " module" : " modules") + " enabled";
+    $("#stVer").textContent = "ZenClient " + release();
+    $("#navMods").textContent = modules ? modules.length : "";
+  }
+}
+
+const PHASES = {
+  idle: "Getting ready", feed: "Reading the newest listings", orders: "Reading buy orders",
+  open_auction: "Searching the auction", auction: "Searching the auction", your_items: "Checking its listings",
+  confirm: "Buying", bought: "Buying", relist: "Relisting", sell: "Relisting", listing: "Relisting",
+  deliver_orders: "Delivering to an order", deliver_menu: "Delivering to an order", fill: "Delivering to an order",
+  delivered: "Delivering to an order", cooldown: "Waiting a moment"
+};
+const flipWorking = f => f.active && f.phase !== "cooldown" && f.phase !== "idle";
+const flipStatus = f => !f.active ? "Switched off" : (PHASES[f.phase] || f.phase) + (f.item && flipWorking(f) ? " · " + f.item.replace(/_/g, " ") : "");
+
+/* ---------- dashboard ---------- */
+function renderDash() {
+  const f = state.flipper;
+  const hist = f.history;
+  const todayDay = hist && hist.days && hist.days.length ? hist.days[hist.days.length - 1] : null;
+  const total = modules ? modules.length : 0;
+  $("#dashSub").textContent = state.player ? state.player.name + " on " + state.player.server : "In the menus";
+  if (changed("stats", [hist && hist.today, f.profit, todayDay && todayDay.flips, state.active.length, total])) {
+    const stat = (ic, label, value, cls) => h("div", { class: "stat" }, tile(ic), h("div", null, h("b", { class: cls || "" }, value), h("span", null, label)));
+    $("#stats").replaceChildren(
+      stat("coins", "Profit today", hist ? money(hist.today) : "—", hist ? tone(hist.today) : ""),
+      stat("bolt", "This session", money(f.profit), tone(f.profit)),
+      stat("target", "Sold today", todayDay ? String(todayDay.flips) : "0"),
+      stat("grid", "Modules on", state.active.length + (total ? " / " + total : "")));
+  }
+  if (changed("dashFlip", [f.active, f.phase, f.item, f.profit, f.earned, f.spent, f.budget, f.flips, f.mode, control])) {
+    const budget = f.budget ? Math.min(100, f.spent / f.budget * 100) : 0;
+    $("#dashFlip").replaceChildren(
+      h("h2", null, tile("coins"), "Auction Flipper",
+        h("span", { class: "chip" + (f.active ? " accent" : "") }, f.active ? "On" : "Off"),
+        h("span", { class: "spacer" }),
+        h("button", { class: "link", onclick: () => show("flip") }, "Open"),
+        switchFor(f.active, () => toggle("Auction Flipper"))),
+      h("div", { class: "activity" + (flipWorking(f) ? "" : " idle") }, h("span", { class: "spin" }), h("span", null, flipStatus(f))),
+      h("div", { class: "kpis three" },
+        kpi("Session profit", money(f.profit), tone(f.profit)),
+        kpi("Earned", money(f.earned)),
+        h("div", { class: "kpi" },
+          h("div", { class: "label" }, "Spent" + (f.budget ? " of " + money(f.budget) : "")),
+          h("div", { class: "value" }, money(f.spent)),
+          h("div", { class: "bar" }, h("i", { style: "width:" + budget + "%" })))));
+  }
+  const card = $("#dashHist");
+  if (changed("dashHist", [hist, Math.round(card.clientWidth / 20)])) {
+    if (!hist) {
+      card.style.display = "none";
+    } else {
+      card.style.display = "";
+      const days = (hist.days || []).slice(-14);
+      card.replaceChildren(
+        h("h2", null, "Profit per day", h("span", { class: "spacer" }), h("span", { class: "muted", style: "font-size:12px;font-weight:500" }, "last 14 days"),
+          h("button", { class: "link", onclick: () => show("flip") }, "History")),
+        days.some(d => d.flips || d.buys) ? histChart(days, card) : h("div", { class: "empty", style: "margin-top:10px" }, "Nothing saved yet. Every sale adds to today's bar."));
+    }
+  }
+  if (changed("feed", f.events)) renderFeed(f);
+  renderPlayer();
+  if (changed("active", [state.active, control])) renderActive();
+}
+
+/* ---------- flipper page ---------- */
+function renderFlip() {
+  const f = state.flipper;
+  $("#flipSub").textContent = f.mode + " · " + f.source + " · " + f.pricesKnown + " items priced";
+  if (changed("flipper", [f, control])) renderFlipper(f);
+  // the card's width is in the key so the chart is redrawn when the window is resized
+  if (changed("history", [f.history, histTable, Math.round($("#history").clientWidth / 20)])) renderHistory(f.history);
+}
+
+function renderFlipper(f) {
+  const budget = f.budget ? Math.min(100, f.spent / f.budget * 100) : 0;
+  $("#flipper").replaceChildren(
+    h("h2", null, tile("coins"), "Auction Flipper",
+      h("span", { class: "chip" + (f.active ? " accent" : "") }, f.active ? "On" : "Off"),
+      h("span", { class: "spacer" }),
+      h("button", { class: "link", onclick: () => openDrawer("Auction Flipper") }, "Settings"),
+      switchFor(f.active, () => toggle("Auction Flipper"))),
+    h("div", { class: "activity" + (flipWorking(f) ? "" : " idle") }, h("span", { class: "spin" }), h("span", null, flipStatus(f))),
+    h("div", { class: "kpis" },
+      kpi("Profit", money(f.profit), tone(f.profit)),
+      kpi("Earned", money(f.earned)),
+      h("div", { class: "kpi" },
+        h("div", { class: "label" }, "Spent" + (f.budget ? " of " + money(f.budget) : "")),
+        h("div", { class: "value" }, money(f.spent)),
+        h("div", { class: "bar" }, h("i", { style: "width:" + budget + "%" }))),
+      kpi("Flips", String(f.flips))),
+    h("h3", null, "Holding"),
+    f.holding.length
+      ? table(["Item", "Count", "Cost", "Plan"], f.holding.map(x => [x.item.replace(/_/g, " "), x.count, money(x.cost), (x.plan === "relist" ? "Relist" : "Deliver to order") + (x.waiting ? " (waiting)" : "")]), [1, 2])
+      : h("div", { class: "empty" }, "Nothing bought and waiting."),
+    h("h3", null, "On the auction"),
+    f.listed.length
+      ? table(["Item", "Count", "Price", "Cost", "Profit"], f.listed.map(x => [x.item.replace(/_/g, " "), x.count, money(x.price), money(x.cost), money(x.price - x.cost)]), [1, 2, 3, 4])
+      : h("div", { class: "empty" }, "None of its listings are up right now."));
+}
+
+/* ---------- Flipper history: profit per day, saved by the game in flipper/history.json ---------- */
+// bar colors checked with the data-viz palette validator against the panel color (dark): both pass every check
+const PROFIT = "#7c5cff", LOSS = "#f0546e";
+
+/* ---------- AH prices (AH Price Tracker): one item's lowest and average price per day ---------- */
+let priceItem = "";
+async function loadPrices(item) {
+  try {
+    renderPrices(await api("/api/prices" + (item ? "?item=" + encodeURIComponent(item) : "")));
+  } catch (e) {}
+}
+setInterval(() => { if (view === "flip" && !document.hidden) loadPrices(priceItem); }, 30000);
+
+function renderPrices(p) {
+  const card = $("#prices");
+  priceItem = p.item || "";
+  const days = p.history || [];
+  const input = h("input", { class: "search", list: "priceItems", placeholder: "Item, e.g. diamond", value: priceItem, style: "max-width:220px" });
+  input.addEventListener("change", () => loadPrices(input.value.trim()));
+  const options = h("datalist", { id: "priceItems" }, (p.items || []).map(k => h("option", { value: k })));
+  const lowest = days.length ? Math.min(...days.map(d => d.low)) : null;
+  card.replaceChildren(
+    h("h2", null, "AH prices", h("span", { class: "spacer" }), input, options),
+    !(p.items || []).length
+      ? h("div", { class: "empty", style: "display:block;margin-top:12px" }, "No prices yet. Open /ah pages with AH Price Tracker on, or run the Auction Flipper, and they show up here.")
+      : h("div", null,
+          h("div", { class: "kpis" },
+            kpi("Now (each)", p.price != null ? money(p.price) : "—"),
+            kpi("Lowest seen", lowest != null ? money(lowest) : "—"),
+            kpi("Days", String(days.length)),
+            kpi("Listings seen", String(days.reduce((a, d) => a + d.count, 0)))),
+          days.length ? priceChart(days, card) : h("div", { class: "empty", style: "display:block;margin-top:12px" }, "No history for this item yet."))
+  );
+}
+
+function priceChart(days, card) {
+  const wrap = h("div", { class: "hist" });
+  const W = Math.max(280, (card.clientWidth || 640) - 38);
+  const H = 170, padL = 58, padR = 10, padT = 10, padB = 22;
+  const all = days.flatMap(d => [d.low, d.avg]);
+  let hi = Math.max(...all), lo = Math.min(...all);
+  if (hi === lo) { hi *= 1.1; lo *= 0.9; }
+  const n = days.length;
+  const plotH = H - padT - padB;
+  const xAt = i => n === 1 ? padL + (W - padL - padR) / 2 : padL + i * (W - padL - padR) / (n - 1);
+  const y = v => padT + (hi - v) / (hi - lo) * plotH;
+  const s = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Lowest and average AH price per day" });
+  for (const v of [hi, (hi + lo) / 2, lo]) {
+    s.append(svgEl("line", { x1: padL, x2: W - padR, y1: y(v), y2: y(v), stroke: "rgba(255,255,255,.06)", "stroke-width": 1 }));
+    s.append(svgText(padL - 8, y(v) + 4, money(v), "end"));
+  }
+  for (const [field, color] of [["avg", LOSS], ["low", PROFIT]]) {
+    if (n > 1) s.append(svgEl("path", { d: days.map((d, i) => (i ? "L" : "M") + xAt(i) + "," + y(d[field])).join(""), fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }));
+    if (n <= 31) days.forEach((d, i) => s.append(svgEl("circle", { cx: xAt(i), cy: y(d[field]), r: 4, fill: color, stroke: "#17131f", "stroke-width": 2 })));
+  }
+  s.append(svgText(xAt(0), H - 6, shortDate(days[0].date), n === 1 ? "middle" : "start"));
+  if (n > 1) s.append(svgText(xAt(n - 1), H - 6, shortDate(days[n - 1].date), "end"));
+  const tip = h("div", { class: "hist-tip glass" });
+  const col = n === 1 ? W - padL - padR : (W - padL - padR) / (n - 1);
+  days.forEach((d, i) => {
+    const hit = svgEl("rect", { x: xAt(i) - col / 2, y: padT, width: col, height: plotH, fill: "transparent" });
+    hit.addEventListener("mouseenter", () => {
+      tip.replaceChildren(h("b", null, longDate(d.date)),
+        h("div", null, "Lowest ", h("b", null, money(d.low))),
+        h("div", null, "Average ", h("b", null, money(d.avg))),
+        h("div", { class: "muted" }, d.count + " listings seen"));
+      tip.style.display = "block";
+      tip.style.left = Math.max(0, Math.min(wrap.clientWidth - tip.offsetWidth, xAt(i) - tip.offsetWidth / 2)) + "px";
+    });
+    hit.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    s.append(hit);
+  });
+  const legend = h("div", { class: "muted", style: "display:flex;gap:16px;font-size:12px;margin-top:6px" },
+    h("span", null, h("span", { style: `display:inline-block;width:10px;height:10px;border-radius:3px;background:${PROFIT};margin-right:6px` }), "Lowest"),
+    h("span", null, h("span", { style: `display:inline-block;width:10px;height:10px;border-radius:3px;background:${LOSS};margin-right:6px` }), "Average"));
+  wrap.append(s, tip, legend);
+  return wrap;
+}
+const SVG = "http://www.w3.org/2000/svg";
+let histTable = false;
+
+function svgEl(tag, attrs) {
+  const e = document.createElementNS(SVG, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function svgText(x, y, text, anchor) {
+  const t = svgEl("text", { x, y, "text-anchor": anchor, class: "axis" });
+  t.textContent = text;
+  return t;
+}
+function dayOf(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+const shortDate = iso => dayOf(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+const longDate = iso => dayOf(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+
+function renderHistory(hist) {
+  const card = $("#history");
+  if (!hist) {
+    card.style.display = "none";
+    return;
+  }
+  card.style.display = "";
+  const days = hist.days || [];
+  const any = days.some(d => d.flips || d.buys);
+  card.replaceChildren(
+    h("h2", null, "Profit per day",
+      h("span", { class: "spacer" }),
+      h("span", { class: "muted", style: "font-size:12px;font-weight:500" }, "last 30 days"),
+      any ? h("button", { class: "link", onclick: () => { histTable = !histTable; renderFlip(); } }, histTable ? "Chart" : "Table") : null),
+    h("div", { class: "kpis" },
+      kpi("Today", money(hist.today), tone(hist.today)),
+      kpi("7 days", money(hist.week), tone(hist.week)),
+      kpi("30 days", money(hist.month), tone(hist.month)),
+      kpi("All time · " + hist.allFlips + " sold", money(hist.allTime), tone(hist.allTime))),
+    !any
+      ? h("div", { class: "empty", style: "display:block;margin-top:14px" }, "Nothing saved yet. Every sale adds to today's bar, and it stays after you restart.")
+      : histTable ? histTableView(days) : histChart(days, card));
+}
+
+function histTableView(days) {
+  const rows = days.filter(d => d.flips || d.buys).reverse()
+    .map(d => [longDate(d.date), money(d.profit), d.flips, d.buys, money(d.earned), money(d.spent)]);
+  return h("div", { style: "margin-top:14px" }, table(["Day", "Profit", "Sold", "Bought", "Earned", "Spent"], rows, [1, 2, 3, 4, 5]));
+}
+
+/** A bar from the zero line, rounded only at its data end. */
+function barPath(x, top, w, height, up) {
+  const r = Math.min(4, w / 2, height);
+  return up
+    ? `M${x},${top + height}V${top + r}Q${x},${top} ${x + r},${top}H${x + w - r}Q${x + w},${top} ${x + w},${top + r}V${top + height}Z`
+    : `M${x},${top}V${top + height - r}Q${x},${top + height} ${x + r},${top + height}H${x + w - r}Q${x + w},${top + height} ${x + w},${top + height - r}V${top}Z`;
+}
+
+function histChart(days, card) {
+  const wrap = h("div", { class: "hist" });
+  const W = Math.max(260, (card.clientWidth || 640) - 38);
+  const H = 170, padL = 54, padR = 4, padT = 10, padB = 22;
+  const values = days.map(d => d.profit);
+  let hi = Math.max(0, ...values), lo = Math.min(0, ...values);
+  if (hi === lo) hi = 1;
+  const plotH = H - padT - padB;
+  const y = v => padT + (hi - v) / (hi - lo) * plotH;
+  const step = (W - padL - padR) / days.length;
+  const bw = Math.max(2, step - 2);
+  const s = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Profit per day" });
+  // zero first, so its label wins when a small loss would put two labels on top of each other
+  const guides = lo < 0 ? [0, hi, lo] : [0, hi, hi / 2];
+  const labelled = [];
+  for (const v of guides) {
+    s.append(svgEl("line", { x1: padL, x2: W - padR, y1: y(v), y2: y(v), stroke: v === 0 ? "rgba(255,255,255,.2)" : "rgba(255,255,255,.06)", "stroke-width": 1 }));
+    if (labelled.every(ly => Math.abs(ly - y(v)) >= 13)) {
+      s.append(svgText(padL - 8, y(v) + 4, money(v), "end"));
+      labelled.push(y(v));
+    }
+  }
+  const tip = h("div", { class: "hist-tip glass" });
+  days.forEach((d, i) => {
+    const x = padL + i * step + (step - bw) / 2;
+    if (d.profit !== 0) {
+      const height = Math.max(2, Math.abs(y(d.profit) - y(0)));
+      const up = d.profit > 0;
+      s.append(svgEl("path", { d: barPath(x, up ? y(0) - height : y(0), bw, height, up), fill: up ? PROFIT : LOSS }));
+    }
+    // the whole column is the hover target, not just the bar
+    const hit = svgEl("rect", { x: padL + i * step, y: padT, width: step, height: plotH, fill: "transparent" });
+    hit.addEventListener("mouseenter", () => showHistTip(wrap, tip, d, padL + i * step + step / 2));
+    hit.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    s.append(hit);
+  });
+  for (const i of [0, Math.floor(days.length / 2), days.length - 1]) {
+    s.append(svgText(padL + i * step + step / 2, H - 6, shortDate(days[i].date), "middle"));
+  }
+  wrap.append(s, tip);
+  return wrap;
+}
+
+function showHistTip(wrap, tip, d, cx) {
+  tip.replaceChildren(
+    h("b", null, longDate(d.date)),
+    h("div", null, "Profit ", h("b", { class: tone(d.profit) }, money(d.profit))),
+    h("div", { class: "muted" }, d.flips + " sold · " + d.buys + " bought"),
+    h("div", { class: "muted" }, "Earned " + money(d.earned) + " · spent " + money(d.spent)),
+    d.best ? h("div", { class: "muted" }, "Best: " + d.best.count + " " + d.best.item.replace(/_/g, " ") + " (" + money(d.best.profit) + ")") : null);
+  tip.style.display = "block";
+  tip.style.left = Math.max(0, Math.min(wrap.clientWidth - tip.offsetWidth, cx - tip.offsetWidth / 2)) + "px";
+}
+
+function renderFeed(f) {
+  $("#feed").replaceChildren(...(f.events.length
+    ? f.events.slice().reverse().map(e => h("div", null, h("time", null, e.time), h("span", null, e.text)))
+    : [h("div", { class: "empty", style: "display:block" }, "Nothing yet. Messages show up here as it works.")]));
+}
+
+function renderPlayer() {
+  const p = state.player;
+  if (!changed("player", p && [p.name, Math.floor(p.x), Math.floor(p.y), Math.floor(p.z), p.dimension, p.health, p.food])) return;
+  const pc = $("#player");
+  if (!p) {
+    pc.replaceChildren(h("h2", null, tile("user"), "You"), h("p", { class: "muted" }, "Join a world to see your position."));
+    return;
+  }
+  pc.replaceChildren(
+    h("h2", null, tile("user"), p.name, h("span", { class: "spacer" }), h("span", { class: "chip" }, dimName(p.dimension))),
+    h("div", { class: "coords" }, Math.floor(p.x) + "  " + Math.floor(p.y) + "  " + Math.floor(p.z)),
+    meter("Health", "hp", p.health, p.maxHealth),
+    meter("Food", "food", p.food, 20));
+}
+
+function renderActive() {
+  $("#active").replaceChildren(...(state.active.length
+    ? state.active.map(m => h("button", { class: "chip accent", title: "Switch off", onclick: () => toggle(m.name) }, m.label + (m.info ? " · " + m.info : "")))
+    : [h("span", { class: "empty" }, "No modules on.")]));
+}
+
+function kpi(label, value, cls) {
+  return h("div", { class: "kpi" }, h("div", { class: "label" }, label), h("div", { class: "value " + (cls || "") }, value));
+}
+function meter(label, cls, v, max) {
+  const pct = Math.max(0, Math.min(100, v / max * 100));
+  return h("div", { class: "meter" }, h("span", null, label), h("div", { class: "bar " + cls }, h("i", { style: "width:" + pct + "%" })), h("span", null, Math.ceil(v) + "/" + max));
+}
+function table(cols, rows, numeric) {
+  return h("table", null,
+    h("thead", null, h("tr", null, cols.map((c, i) => h("th", { class: numeric.includes(i) ? "num" : "" }, c)))),
+    h("tbody", null, rows.map(r => h("tr", null, r.map((c, i) => h("td", { class: numeric.includes(i) ? "num" : "" }, c))))));
+}
+function dimName(id) {
+  return { "minecraft:overworld": "Overworld", "minecraft:the_nether": "Nether", "minecraft:the_end": "End" }[id] || id;
+}
+function switchFor(on, onchange, disabled) {
+  return h("span", { class: "switch" },
+    h("input", { type: "checkbox", checked: on, disabled: disabled || !control, "aria-label": "On or off", onchange }),
+    h("i"));
+}
+
+async function toggle(name) {
+  if (!control) return toast("Allow control is off in the Companion module", true);
+  try {
+    const m = await api("/api/toggle", { module: name });
+    toast(m.label + (m.active ? " on" : " off"));
+    if (modules) replaceModule(m);
+    pollNow();
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+/* ---------- module library ---------- */
+let modules = null;
+let category = "ALL";
+let filter = "all";
+const cards = new Map();
+
+async function loadModules() {
+  try {
+    const fresh = await api("/api/modules");
+    if (!modules) {
+      modules = fresh;
+      renderCats();
+      renderModules();
+    } else {
+      for (const m of fresh) {
+        const old = modules.find(x => x.name === m.name);
+        if (!old || JSON.stringify(old) !== JSON.stringify(m)) replaceModule(m);
+      }
+      renderCats();
+    }
+    if (state) renderChrome();
+  } catch (e) { /* reported by the state poll */ }
+}
+
+function categories() {
+  const seen = [];
+  for (const m of modules || []) {
+    let c = seen.find(x => x.id === m.category);
+    if (!c) seen.push(c = { id: m.category, label: m.categoryLabel, count: 0 });
+    c.count++;
+  }
+  return seen;
+}
+
+function renderCats() {
+  const cats = categories();
+  if (!changed("cats", [cats, category, view])) return;
+  $("#cats").replaceChildren(...cats.map(c => h("button", {
+    class: "navb" + (view === "mods" && category === c.id ? " on" : ""), title: c.label,
+    onclick: () => { category = c.id; setFilter("all"); show("mods"); }
+  }, icon(CAT_ICONS[c.id] || "grid"), h("span", { class: "lbl" }, c.label), h("span", { class: "n" }, c.count))));
+  const sel = $("#catSel");
+  sel.replaceChildren(h("option", { value: "ALL" }, "All categories"), ...cats.map(c => h("option", { value: c.id }, c.label + " (" + c.count + ")")));
+  sel.value = category;
+}
+
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll(".fbtn").forEach(b => b.classList.toggle("on", b.dataset.filter === f));
+}
+document.querySelectorAll(".fbtn").forEach(b => b.addEventListener("click", () => { setFilter(b.dataset.filter); renderModules(); }));
+$("#catSel").addEventListener("change", e => { category = e.target.value; renderCats(); renderModules(); });
+
+function matches(m, q) {
+  if (filter === "on" && !m.active) return false;
+  if (filter === "fav" && !favs.has(m.name)) return false;
+  if (category !== "ALL" && m.category !== category) return false;
+  if (!q) return true;
+  const hay = (m.label + " " + m.name + " " + m.description + " " + m.settings.map(s => s.label + " " + s.name).join(" ")).toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));
+}
+
+function renderModules() {
+  if (!modules) {
+    $("#modlist").replaceChildren(h("div", { class: "none-found" }, "Loading modules…"));
+    return;
+  }
+  const q = $("#search").value.trim().toLowerCase();
+  const enabled = modules.filter(m => m.active).length;
+  const cat = categories().find(c => c.id === category);
+  $("#modTitle").textContent = filter === "on" ? "Enabled" : filter === "fav" ? "Favorites" : cat ? cat.label : "All modules";
+  $("#modSub").textContent = modules.length + " modules · " + enabled + " enabled";
+  cards.clear();
+  const list = modules.filter(m => matches(m, q));
+  $("#modlist").replaceChildren(...(list.length ? list.map(moduleCard)
+    : [h("div", { class: "none-found" }, filter === "fav" && !favs.size ? "No favorites yet. Click a module's star to add it here." : "No module matches.")]));
+}
+
+function moduleCard(m) {
+  const n = m.settings.length;
+  const card = h("div", { class: "mcard" + (m.active ? " on" : "") },
+    h("div", { class: "mtop" },
+      tile(moduleIcon(m)),
+      h("div", { class: "mname" }, h("span", null, m.label), m.info ? h("small", null, m.info) : null),
+      switchFor(m.active, () => toggle(m.name), m.name === "Companion")),
+    h("p", { class: "mdesc" }, m.description),
+    h("div", { class: "mfoot" },
+      n ? h("button", { class: "mset", onclick: () => openDrawer(m.name) }, icon("sliders"), n + (n === 1 ? " setting" : " settings"), icon("chev"))
+        : h("span", { class: "mset none" }, "No settings"),
+      h("button", { class: "star" + (favs.has(m.name) ? " on" : ""), title: favs.has(m.name) ? "Remove from favorites" : "Add to favorites", "aria-label": "Favorite", onclick: () => toggleFav(m.name) }, icon("star"))));
+  cards.set(m.name, card);
+  return card;
+}
+
+function replaceModule(m) {
+  const i = modules.findIndex(x => x.name === m.name);
+  if (i >= 0) modules[i] = m;
+  const old = cards.get(m.name);
+  if (old && old.isConnected) old.replaceWith(moduleCard(m));
+  if (drawerFor === m.name) renderDrawer();
+  if ($("#palette").classList.contains("on")) renderPalette();
+}
+
+$("#search").addEventListener("input", () => {
+  if (view !== "mods") { category = "ALL"; setFilter("all"); show("mods"); }
+  else renderModules();
+});
+
+/* ---------- settings panel ---------- */
+let drawerFor = null;
+async function openDrawer(name) {
+  if (!modules) await loadModules();
+  drawerFor = name;
+  renderDrawer(true);
+  $("#drawer").classList.add("on");
+  $("#scrim").classList.add("on");
+}
+function closeDrawer() {
+  drawerFor = null;
+  $("#drawer").classList.remove("on");
+  $("#scrim").classList.remove("on");
+}
+$("#scrim").addEventListener("click", closeDrawer);
+
+function renderDrawer(force) {
+  const m = modules && modules.find(x => x.name === drawerFor);
+  const d = $("#drawer");
+  if (!m) return;
+  // don't rebuild the panel while someone is typing in it
+  const a = document.activeElement;
+  if (!force && d.contains(a) && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && a.type === "text"))) return;
+  const scroll = d.querySelector(".dbody") ? d.querySelector(".dbody").scrollTop : 0;
+  d.replaceChildren(
+    h("div", { class: "dhead" },
+      tile(moduleIcon(m)),
+      h("div", { style: "flex:1;min-width:0" }, h("h2", null, m.label), h("small", null, m.categoryLabel + " · " + m.settings.length + (m.settings.length === 1 ? " setting" : " settings"))),
+      switchFor(m.active, () => toggle(m.name), m.name === "Companion"),
+      h("button", { class: "x", "aria-label": "Close", onclick: closeDrawer }, icon("close"))),
+    h("div", { class: "dbody" + (control ? "" : " readonly") },
+      h("p", { class: "ddesc" }, m.description),
+      m.info ? h("span", { class: "dinfo" }, m.info) : null,
+      m.settings.map(s => settingRow(m, s))));
+  d.querySelector(".dbody").scrollTop = force ? 0 : scroll;
+}
+
+async function setSetting(m, s, value) {
+  if (!control) return toast("Allow control is off in the Companion module", true);
+  try {
+    const updated = await api("/api/setting", { module: m.name, setting: s.name, value });
+    replaceModule(updated);
+    toast(s.type === "action" ? s.label + " done" : s.label + " saved");
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+function settingRow(m, s) {
+  const label = h("label", null, s.label);
+  let input;
+  let wide = false;
+  switch (s.type) {
+    case "bool":
+      input = switchFor(!!s.value, e => setSetting(m, s, e.target.checked));
+      break;
+    case "number": {
+      const span = s.max - s.min;
+      const step = span <= 2 ? 0.01 : span <= 30 ? 0.1 : 1;
+      const out = h("output", null, s.display);
+      const r = h("input", { type: "range", min: s.min, max: s.max, step, value: s.value });
+      r.addEventListener("input", () => out.textContent = (+r.value).toFixed(step < 1 ? (step < 0.1 ? 2 : 1) : 0));
+      r.addEventListener("change", () => setSetting(m, s, +r.value));
+      input = h("div", { class: "range wide" }, r, out);
+      wide = true;
+      break;
+    }
+    case "choice":
+      if (s.options.length <= 4) {
+        input = h("div", { class: "seg wide" }, s.options.map(o =>
+          h("button", { class: o.id === s.value ? "on" : "", onclick: () => setSetting(m, s, o.id) }, o.label)));
+      } else {
+        input = h("select", { class: "wide", onchange: e => setSetting(m, s, e.target.value) }, s.options.map(o => h("option", { value: o.id, selected: o.id === s.value }, o.label)));
+      }
+      wide = true;
+      break;
+    case "text": {
+      const t = h("input", { type: "text", class: "wide", value: s.value });
+      t.addEventListener("change", () => setSetting(m, s, t.value));
+      t.addEventListener("keydown", e => { if (e.key === "Enter") t.blur(); });
+      input = t;
+      wide = true;
+      break;
+    }
+    case "color": {
+      const c = h("input", { type: "color", value: "#" + ((s.value >>> 0) & 0xffffff).toString(16).padStart(6, "0") });
+      c.addEventListener("change", () => setSetting(m, s, (0xff000000 | parseInt(c.value.slice(1), 16)) | 0));
+      input = c;
+      break;
+    }
+    case "list": {
+      const t = h("textarea", { class: "wide", placeholder: "one per line" });
+      t.value = (s.value || []).join("\n");
+      t.addEventListener("change", () => setSetting(m, s, t.value.split(/[\n,]+/).map(x => x.trim()).filter(Boolean)));
+      input = t;
+      wide = true;
+      break;
+    }
+    case "action":
+      input = h("button", { class: "btn", onclick: () => setSetting(m, s, true) }, s.label);
+      break;
+    default:
+      input = h("span", { class: "muted" }, s.display);
+  }
+  // short controls sit next to the name; sliders, choices and text get the full width under it
+  return wide
+    ? h("div", { class: "set" }, label, h("span"), s.description ? h("div", { class: "help" }, s.description) : null, input)
+    : h("div", { class: "set" }, label, input, s.description ? h("div", { class: "help" }, s.description) : null);
+}
+
+/* ---------- quick switch (Ctrl+K) ---------- */
+let psel = 0;
+function openPalette() {
+  if (!modules) loadModules();
+  $("#palette").classList.add("on");
+  $("#pq").value = "";
+  psel = 0;
+  renderPalette();
+  $("#pq").focus();
+}
+function closePalette() {
+  $("#palette").classList.remove("on");
+}
+function paletteList() {
+  const q = $("#pq").value.trim().toLowerCase();
+  const list = (modules || []).filter(m => !q || (m.label + " " + m.name + " " + m.categoryLabel).toLowerCase().includes(q));
+  // names that start with what was typed come first, then switched-on ones
+  list.sort((a, b) => (b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q)) || (b.active - a.active) || a.label.localeCompare(b.label));
+  return list.slice(0, 9);
+}
+function renderPalette() {
+  const list = paletteList();
+  psel = Math.max(0, Math.min(psel, list.length - 1));
+  $("#plist").replaceChildren(...(list.length ? list.map((m, i) => h("div", {
+    class: "pitem" + (i === psel ? " sel" : ""),
+    // hover only moves the highlight; rebuilding the list here could swallow the click
+    onmouseenter: () => { psel = i; document.querySelectorAll("#plist .pitem").forEach((el, j) => el.classList.toggle("sel", j === i)); },
+    onclick: () => toggle(m.name)
+  }, tile(moduleIcon(m)), h("span", null, m.label, h("small", null, m.categoryLabel)), h("span", { class: "state" + (m.active ? " on" : "") }, m.active ? "ON" : "OFF")))
+    : [h("div", { class: "empty", style: "padding:12px" }, "No module matches.")]));
+}
+$("#pq").addEventListener("input", () => { psel = 0; renderPalette(); });
+$("#pq").addEventListener("keydown", e => {
+  const list = paletteList();
+  if (e.key === "ArrowDown") { psel = Math.min(list.length - 1, psel + 1); renderPalette(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { psel = Math.max(0, psel - 1); renderPalette(); e.preventDefault(); }
+  else if (e.key === "Enter" && list[psel]) { toggle(list[psel].name); e.preventDefault(); }
+});
+$("#palette").addEventListener("click", e => { if (e.target.id === "palette") closePalette(); });
+$("#quickBtn").addEventListener("click", openPalette);
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    $("#palette").classList.contains("on") ? closePalette() : openPalette();
+  } else if (e.key === "Escape") {
+    if ($("#palette").classList.contains("on")) closePalette();
+    else if (drawerFor) closeDrawer();
+  }
+});
+
+/* ---------- map ---------- */
+const canvas = $("#canvas");
+const ctx = canvas.getContext("2d");
+let mapData = null;
+const cam = { x: 0, z: 0, scale: 0.5, follow: true };
+const layers = { stashes: true, finds: true, waypoints: true };
+let marks = [];
+
+function resizeMap() {
+  const r = canvas.getBoundingClientRect();
+  const d = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.round(r.width * d));
+  canvas.height = Math.max(1, Math.round(r.height * d));
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  draw();
+}
+new ResizeObserver(() => { if (view === "map") resizeMap(); }).observe(canvas);
+
+async function loadMap() {
+  if (view !== "map") return;
+  try {
+    mapData = await api("/api/map");
+    draw();
+  } catch (e) { /* reported by the state poll */ }
+}
+setInterval(loadMap, 2000);
+setInterval(() => { if (view === "map") draw(); }, 1000);
+
+function toScreen(x, z, w, hgt) {
+  return [w / 2 + (x - cam.x) * cam.scale, hgt / 2 + (z - cam.z) * cam.scale];
+}
+
+function draw() {
+  if (view !== "map") return;
+  const w = canvas.clientWidth, hgt = canvas.clientHeight;
+  const p = state && state.player;
+  if (cam.follow && p) { cam.x = p.x; cam.z = p.z; }
+  ctx.clearRect(0, 0, w, hgt);
+  ctx.fillStyle = "#0b0b11";
+  ctx.fillRect(0, 0, w, hgt);
+
+  // grid: lines at least ~60px apart, on chunk multiples
+  let step = 16;
+  while (step * cam.scale < 60) step *= 4;
+  const x0 = Math.floor((cam.x - w / 2 / cam.scale) / step) * step;
+  const z0 = Math.floor((cam.z - hgt / 2 / cam.scale) / step) * step;
+  ctx.lineWidth = 1;
+  ctx.font = "11px " + getComputedStyle(document.body).fontFamily;
+  for (let x = x0; x < cam.x + w / 2 / cam.scale + step; x += step) {
+    const [sx] = toScreen(x, 0, w, hgt);
+    ctx.strokeStyle = x === 0 ? "rgba(124,92,255,0.45)" : "rgba(255,255,255,0.05)";
+    ctx.beginPath(); ctx.moveTo(Math.round(sx) + 0.5, 0); ctx.lineTo(Math.round(sx) + 0.5, hgt); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.fillText(String(x), sx + 4, hgt - 8);
+  }
+  for (let z = z0; z < cam.z + hgt / 2 / cam.scale + step; z += step) {
+    const [, sy] = toScreen(0, z, w, hgt);
+    ctx.strokeStyle = z === 0 ? "rgba(124,92,255,0.45)" : "rgba(255,255,255,0.05)";
+    ctx.beginPath(); ctx.moveTo(0, Math.round(sy) + 0.5); ctx.lineTo(w, Math.round(sy) + 0.5); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.fillText(String(z), w - 8 - ctx.measureText(String(z)).width, sy - 4);
+  }
+
+  marks = [];
+  if (mapData) {
+    if (layers.finds) {
+      for (const f of mapData.seedDiff) {
+        const [sx, sy] = toScreen(f.cx * 16, f.cz * 16, w, hgt);
+        const size = Math.max(3, 16 * cam.scale);
+        const a = Math.min(0.85, 0.25 + f.score / 400);
+        ctx.fillStyle = `rgba(61,220,151,${a})`;
+        ctx.fillRect(sx, sy, size, size);
+        marks.push({ sx: sx + size / 2, sy: sy + size / 2, r: Math.max(8, size / 2), title: "Player-made chunk", lines: [`Score ${f.score}: ${f.placed} placed, ${f.dug} dug, ${f.mined} mined`], x: f.cx * 16 + 8, y: null, z: f.cz * 16 + 8 });
+      }
+    }
+    if (layers.stashes) {
+      for (const s of mapData.stashes) {
+        const [sx, sy] = toScreen(s.x + 0.5, s.z + 0.5, w, hgt);
+        const r = Math.max(4, Math.min(12, 3 + Math.log2(s.total + 1)));
+        ctx.save();
+        ctx.translate(sx, sy); ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = "#ffb547"; ctx.shadowColor = "#ffb547"; ctx.shadowBlur = 10;
+        ctx.fillRect(-r / 1.4, -r / 1.4, r * 1.4, r * 1.4);
+        ctx.restore();
+        marks.push({ sx, sy, r: r + 3, title: `Stash · ${s.total} storage`, lines: [s.summary], x: s.x, y: s.y, z: s.z });
+      }
+    }
+    if (layers.waypoints) {
+      for (const wp of mapData.waypoints) {
+        const [sx, sy] = toScreen(wp.x + 0.5, wp.z + 0.5, w, hgt);
+        ctx.fillStyle = wp.color;
+        ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "rgba(236,233,245,0.9)";
+        ctx.fillText(wp.name, sx + 9, sy + 4);
+        marks.push({ sx, sy, r: 9, title: wp.name, lines: ["Waypoint"], x: wp.x, y: wp.y, z: wp.z });
+      }
+    }
+  }
+
+  if (p && mapData && p.dimension === mapData.dimension) {
+    const [sx, sy] = toScreen(p.x, p.z, w, hgt);
+    const yaw = p.yaw * Math.PI / 180;
+    const angle = Math.atan2(Math.cos(yaw), -Math.sin(yaw));
+    ctx.save();
+    ctx.translate(sx, sy); ctx.rotate(angle);
+    ctx.shadowColor = getComputedStyle(document.documentElement).getPropertyValue("--accent"); ctx.shadowBlur = 14;
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-7, 7); ctx.lineTo(-3, 0); ctx.lineTo(-7, -7); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    marks.push({ sx, sy, r: 10, title: p.name, lines: ["You"], x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) });
+  }
+
+  const counts = mapData ? `${mapData.stashes.length} stashes · ${mapData.seedDiff.length} finds · ${mapData.waypoints.length} waypoints · ` : "";
+  $("#mapinfo").textContent = counts + (mapData ? dimName(mapData.dimension) : "") + " · 1 block = " + (+cam.scale.toFixed(3)) + " px";
+}
+
+function zoom(factor, ax, ay) {
+  const w = canvas.clientWidth, hgt = canvas.clientHeight;
+  ax = ax == null ? w / 2 : ax; ay = ay == null ? hgt / 2 : ay;
+  const wx = cam.x + (ax - w / 2) / cam.scale, wz = cam.z + (ay - hgt / 2) / cam.scale;
+  cam.scale = Math.max(0.002, Math.min(16, cam.scale * factor));
+  if (!cam.follow) { cam.x = wx - (ax - w / 2) / cam.scale; cam.z = wz - (ay - hgt / 2) / cam.scale; }
+  draw();
+}
+canvas.addEventListener("wheel", e => { e.preventDefault(); const r = canvas.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+$("#zin").onclick = () => zoom(1.5);
+$("#zout").onclick = () => zoom(1 / 1.5);
+$("#follow").onclick = () => { cam.follow = !cam.follow; $("#follow").classList.toggle("on", cam.follow); draw(); };
+document.querySelectorAll("[data-layer]").forEach(c => c.addEventListener("change", () => { layers[c.dataset.layer] = c.checked; draw(); }));
+
+let drag = null;
+canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cz: cam.z, moved: false }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => {
+  const r = canvas.getBoundingClientRect();
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) {
+      drag.moved = true;
+      canvas.classList.add("drag");
+      if (cam.follow) { cam.follow = false; $("#follow").classList.remove("on"); }
+      cam.x = drag.cx - dx / cam.scale; cam.z = drag.cz - dy / cam.scale;
+      draw();
+    }
+  }
+  hover(e.clientX - r.left, e.clientY - r.top);
+});
+canvas.addEventListener("pointerup", e => {
+  canvas.classList.remove("drag");
+  if (drag && !drag.moved) {
+    const r = canvas.getBoundingClientRect();
+    const m = nearest(e.clientX - r.left, e.clientY - r.top);
+    if (m) {
+      const text = m.y == null ? `${m.x} ~ ${m.z}` : `${m.x} ${m.y} ${m.z}`;
+      navigator.clipboard.writeText(text).then(() => toast("Copied " + text), () => toast(text));
+    }
+  }
+  drag = null;
+});
+canvas.addEventListener("pointerleave", () => $("#tip").style.display = "none");
+
+function nearest(x, y) {
+  let best = null, bd = Infinity;
+  for (const m of marks) {
+    const d = Math.hypot(m.sx - x, m.sy - y);
+    if (d <= m.r && d < bd) { bd = d; best = m; }
+  }
+  return best;
+}
+
+function hover(x, y) {
+  const tip = $("#tip");
+  const m = nearest(x, y);
+  if (!m) { tip.style.display = "none"; return; }
+  tip.replaceChildren(h("b", null, m.title), ...m.lines.map(l => h("div", { class: "muted" }, l)),
+    h("div", { style: "font-family:var(--mono);margin-top:4px" }, m.y == null ? `${m.x}, ${m.z}` : `${m.x}, ${m.y}, ${m.z}`),
+    h("div", { class: "muted", style: "font-size:11px;margin-top:2px" }, "Click to copy"));
+  tip.style.display = "block";
+  const w = canvas.clientWidth;
+  tip.style.left = Math.min(x + 14, w - tip.offsetWidth - 8) + "px";
+  tip.style.top = (y + 14) + "px";
+}
+
+/* ---------- start ---------- */
+show("dash");
+if (!TOKEN) {
+  setConnected(false);
+} else {
+  pollState();
+  loadModules();
+  setInterval(loadModules, 4000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "zenclient",
+	"version": "${version}",
+	"name": "ZenClient",
+	"description": "A neon client utility mod: ESPs, HUD, combat and building tools, with animated menus.",
+	"authors": ["Allan"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["fr.allan.zenclient.ZenClient"]
+	},
+	"mixins": ["zenclient.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.17.3",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

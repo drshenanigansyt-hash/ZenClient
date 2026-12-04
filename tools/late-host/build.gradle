@@ -1,0 +1,17 @@
+// A clean Fabric dev game WITHOUT ZenClient, to test the late injector on (tools/late-host).
+// From this folder:   ..\..\gradlew.bat runClient
+// Then, from zenclient-src, after ..\gradlew.bat build jar:
+//   java -cp "%LOCALAPPDATA%\zenclient-build\agent\ZenClient Agent.jar" fr.allan.zenclient.agent.Attach list
+//   java -cp "%LOCALAPPDATA%\zenclient-build\agent\ZenClient Agent.jar" fr.allan.zenclient.agent.Attach inject <pid> "%LOCALAPPDATA%\zenclient-build\devlibs\zenclient-<version>-dev.jar"
+// (the dev jar, not the release one: this game uses Mojang names). gui.ps1 clicks and takes screenshots of the game window.
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+repositories { mavenCentral() }
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
